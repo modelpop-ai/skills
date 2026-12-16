@@ -1,0 +1,280 @@
+# ModelPop AI — Verified Endpoints & Per-Family Payloads
+
+All examples assume:
+- `MODELPOP_API_KEY` is set in your environment (`https://modelpop.dev` dashboard)
+- Base URL is `https://modelpop.dev`
+
+Always run `node ../scripts/check-pricing.mjs` or `curl -s https://modelpop.dev/api/pricing` to confirm live enabled models and current USD rates.
+
+---
+
+## 1. Text LLMs (OpenAI-Compatible & Native Anthropic)
+
+### OpenAI SDK / `/v1/chat/completions` (`gpt-6.3-astra`, `gemini-4-argon`, `deepseek-v4-pro`, `grok-4.7`)
+
+```bash
+curl -sS https://modelpop.dev/v1/chat/completions \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6.3-astra",
+    "messages": [
+      {"role": "user", "content": "Summarize our quarterly telemetry in 3 bullet points."}
+    ]
+  }'
+```
+
+### Anthropic Native `/v1/messages` (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)
+
+```bash
+curl -sS https://modelpop.dev/v1/messages \
+  -H "x-api-key: $MODELPOP_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 1024,
+    "messages": [
+      {"role": "user", "content": "Write a TypeScript retry wrapper honoring Idempotency-Key."}
+    ]
+  }'
+```
+
+*(Claude models also work on `/v1/chat/completions`.)*
+
+---
+
+## 2. Async Video Generation (`POST /v1/videos`)
+
+Always include `Idempotency-Key` on `POST /v1/videos` so client/network retries within 24 hours replay at `$0` duplicate cost (`Idempotency-Replayed: true`).
+
+### A. Seedance 2.5 (`seedance-2.5-cn` Native 4K / `seedance-2.5-flash` / `seedance-2.5`)
+
+**Rule**: Any image input — even a single `first_frame` — MUST be placed inside `metadata.content`.
+
+```bash
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seedance-shot-001" \
+  -d '{
+    "model": "seedance-2.5-cn",
+    "prompt": "Slow dolly-in across a neon-lit rain street, cinematic 35mm film grain",
+    "duration": 5,
+    "seconds": "5",
+    "resolution": "4k",
+    "aspect_ratio": "adaptive",
+    "generate_audio": true,
+    "input_reference": "https://example.com/first-frame.png",
+    "metadata": {
+      "resolution": "4k",
+      "ratio": "adaptive",
+      "generate_audio": true,
+      "content": [
+        {
+          "type": "image_url",
+          "image_url": {"url": "https://example.com/first-frame.png"},
+          "role": "first_frame"
+        }
+      ]
+    }
+  }'
+```
+
+### B. MiniMax-H3 / MiniMax-H3-Max (Up to 9 Free Reference Images on `MiniMax-H3`)
+
+**Rules**:
+- Pass aspect ratio in `metadata.ratio` (top-level `ratio` alone is ignored).
+- Single first-frame: pass `input_reference`.
+- Multi-image (`first_frame` + `last_frame` + `reference_image`): pass `metadata.content` ONLY (**never** include `input_reference` alongside `metadata.content`, max 9 total images).
+
+```bash
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: h3-character-shot-001" \
+  -d '{
+    "model": "MiniMax-H3",
+    "prompt": "Anime protagonist turns toward the camera in golden-hour wind",
+    "duration": 6,
+    "seconds": "6",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "metadata": {
+      "ratio": "16:9",
+      "content": [
+        {"type": "image_url", "image_url": {"url": "https://example.com/char-front.png"}, "role": "reference_image"},
+        {"type": "image_url", "image_url": {"url": "https://example.com/char-side.png"}, "role": "reference_image"}
+      ]
+    }
+  }'
+```
+
+### C. HappyWan (`happywan` — Alibaba Wan 4, 2–45s or `-1` Smart Auto)
+
+**Rule**: `first_frame`, `last_frame`, and `reference_images` MUST be public `https://` URLs (inline `data:image/...` base64 URIs are not accepted).
+
+```bash
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: happywan-shot-001" \
+  -d '{
+    "model": "happywan",
+    "prompt": "Continuous tracking shot through an alpine pine forest at sunrise",
+    "duration": -1,
+    "seconds": "-1",
+    "resolution": "720P",
+    "ratio": "16:9",
+    "audio": true,
+    "output_format": "mp4",
+    "first_frame": "https://example.com/forest-start.jpg"
+  }'
+```
+
+### D. Wan 3.0 (`wan3.0-video` / `wan3.0-video-prime`)
+
+**Rules**:
+- Supports `duration: -1` (smart auto) or `2..30`.
+- Never mix `first_frame`/`last_frame` with `reference_image` in the same request, and never send `last_frame` without `first_frame`.
+
+```bash
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: wan3-shot-001" \
+  -d '{
+    "model": "wan3.0-video",
+    "prompt": "Smooth morph transition from dusk skyline to starlit night",
+    "duration": 5,
+    "seconds": "5",
+    "resolution": "720P",
+    "ratio": "16:9",
+    "audio": true,
+    "images": [
+      "https://example.com/start.png",
+      "https://example.com/end.png"
+    ],
+    "metadata": {
+      "input": {
+        "media": [
+          {"type": "first_frame", "url": "https://example.com/start.png"},
+          {"type": "last_frame", "url": "https://example.com/end.png"}
+        ]
+      }
+    }
+  }'
+```
+
+### E. Grok Imagine Video 1.5 (`grok-imagine-video-1.5`)
+
+**Rules**:
+- Use `image` (+ optional `last_frame`) for frame-guided I2V, OR `reference_images` (480p/720p only — not 1080p) for reference-to-video.
+- Never pass `input_reference` alongside `reference_images` / `images`.
+
+```bash
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: grok-shot-001" \
+  -d '{
+    "model": "grok-imagine-video-1.5",
+    "prompt": "Product turntable shot on matte black slate with crisp rim lighting",
+    "duration": 5,
+    "seconds": "5",
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true,
+    "image": "https://example.com/product.png"
+  }'
+```
+
+### F. Polling & Fallback Content Download
+
+```bash
+# 1. Poll task status (check payload.error even if status == "completed"!)
+curl -sS "https://modelpop.dev/v1/videos/$TASK_ID" \
+  -H "Authorization: Bearer $MODELPOP_API_KEY"
+
+# 2. Fallback binary download if no direct video_url is returned in the poll JSON
+curl -sSL "https://modelpop.dev/v1/videos/$TASK_ID/content" \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -o output.mp4
+```
+
+---
+
+## 3. Image Generation, Editing & Midjourney
+
+### A. GPT Image 2.6 & Nano Banana (Text-to-Image + Multipart Edit)
+
+```bash
+# Text-to-image (gpt-image-2.6-flare / sunburst / nano-banana-2.1 / pro / 3)
+curl -sS https://modelpop.dev/v1/images/generations \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: img-flare-001" \
+  -d '{
+    "model": "gpt-image-2.6-flare",
+    "prompt": "Minimalist isometric studio product photo of ceramic headphones, soft daylight",
+    "resolution": "2K",
+    "aspect_ratio": "1:1",
+    "n": 1
+  }'
+
+# Image edit (include resolution + imageSize + quality together for 2K/4K multipart edits)
+curl -sS https://modelpop.dev/v1/images/edits \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Idempotency-Key: img-edit-001" \
+  -F "model=nano-banana-pro" \
+  -F "prompt=Replace the studio background with a sunlit concrete gallery" \
+  -F "resolution=2K" \
+  -F "imageSize=2K" \
+  -F "quality=2K" \
+  -F "image=@input.png;type=image/png"
+```
+
+### B. Seedream (`Seedream5.5` / `Seedream5.0pro`)
+
+**Rules**: Always set `n: 1`, use `size` (`1K`, `1.5K`, `2K`, or exact 64-aligned `WxH` up to `2K`), and pass reference image(s) in `image` (URL string or array of URLs, never `images`).
+
+```bash
+curl -sS https://modelpop.dev/v1/images/generations \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seedream-001" \
+  -d '{
+    "model": "Seedream5.5",
+    "prompt": "Editorial fashion portrait in warm architectural shadows",
+    "size": "2048x2048",
+    "n": 1
+  }'
+```
+
+### C. Midjourney (No Discord Required)
+
+```bash
+# Async 4-image grid ($0.045/grid, text-to-image only)
+curl -sS https://modelpop.dev/generations \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: mj-async-001" \
+  -d '{
+    "model": "midjourney-imagine",
+    "prompt": "Brutalist coastal library at blue hour --ar 16:9",
+    "n": 1
+  }'
+# Poll: GET https://modelpop.dev/generations/$TASK_ID
+
+# Sync V8.2 ($0.045/img = $0.18/4-img call at 1K; $0.056/img = $0.224/call with --hd 2K)
+curl -sS https://modelpop.dev/v1/images/generations \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: mj-v82-001" \
+  -d '{
+    "model": "midjourney-imagine-v8.2",
+    "prompt": "Brutalist coastal library at blue hour --ar 16:9 --hd"
+  }'
+```
+
+*(For `midjourney-imagine-v7`, omit `--hd`, `--cref`, and `--stop` — unsupported flags fail fast at `$0` charge.)*

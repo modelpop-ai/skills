@@ -1,0 +1,114 @@
+---
+name: modelpop-api
+description: >-
+  Integrate and call ModelPop AI (https://modelpop.dev) unified APIs for text LLMs
+  (GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
+  generation (Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0,
+  Grok Imagine Video 1.5), image generation/editing (GPT Image 2.6, Nano Banana, Seedream),
+  and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
+  debugging ModelPop API calls, checking live ModelPop pricing/reliability, setting up
+  ModelPop MCP, or avoiding video/image payload and retry-billing bugs.
+license: MIT
+compatibility: Works with curl, Node.js 18+, Python 3.9+, OpenAI SDK, Anthropic SDK, and MCP clients. Optional helper script requires Node.js 20+.
+metadata:
+  author: modelpop-ai
+  version: "1.0.0"
+  homepage: https://modelpop.dev
+---
+
+# ModelPop AI Integration Skill
+
+Use this skill to integrate **ModelPop AI** (`https://modelpop.dev`) accurately on the first try with zero stale model IDs, zero dropped image frames, and zero duplicate charges on retries.
+
+## Core Facts & Auth
+
+- **API Base URL**: `https://modelpop.dev/v1` (root `https://modelpop.dev` for `/generations`, `/api/pricing`, `/api/public/reliability`, `/mcp`)
+- **Auth Header**: `Authorization: Bearer $MODELPOP_API_KEY` (Anthropic `/v1/messages` also accepts `x-api-key: $MODELPOP_API_KEY`)
+- **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via Card, Apple Pay, Google Pay, or Alipay — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks.
+- **Privacy & Media Egress**: No gateway media archiving or model training; optional Enterprise ZDR routing & formal DPA (`hi@modelpop.dev`). Media outputs are served through branded `https://modelpop.dev/v1/media/*` URLs.
+- **Zero-Install MCP**: `https://modelpop.dev/mcp` (Remote Streamable HTTP) or `npx -y modelpop-mcp-server` (Stdio).
+
+---
+
+## Step 1 — Always Discover Live Models & Pricing First
+
+Never hardcode prices or guess whether a model ID is active. Fetch the unauthenticated live JSON feed or run the bundled zero-dependency script:
+
+```bash
+node scripts/check-pricing.mjs
+node scripts/check-pricing.mjs --filter seedance
+node scripts/check-pricing.mjs --reliability
+```
+
+Direct endpoints (no API key required):
+- Live catalog & billing expressions: `GET https://modelpop.dev/api/pricing`
+- 30-day async delivery & `$0` refund ledger: `GET https://modelpop.dev/api/public/reliability`
+- Compact docs index: `GET https://modelpop.dev/llms.txt`
+
+---
+
+## Step 2 — Always Send `Idempotency-Key` on Media POSTs
+
+ModelPop enforces server-side `Idempotency-Key` protection on high-value media endpoints:
+- `POST /v1/videos`, `POST /v1/video/generations`
+- `POST /v1/images/generations`, `POST /v1/images/edits`
+- `POST /generations`
+
+Pass a deterministic key per logical generation job (e.g. `Idempotency-Key: job-order-123-shot-2`):
+- Concurrent duplicate within 180s → `HTTP 409` (`idempotency_in_progress`)
+- Retry within 24h after `2xx` → replays original response with `Idempotency-Replayed: true` and **`$0` duplicate charge**
+- `4xx`/`5xx` failure → lock releases automatically so the caller can fix & retry cleanly
+
+---
+
+## Step 3 — Follow Exact Per-Family Payload Contracts
+
+Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payloads.md) for copy-paste `curl` / SDK payloads. Never mix parameter shapes across video or image families — memorize these mandatory rules:
+
+### Text LLMs
+- **OpenAI / Gemini / DeepSeek / Grok**: Use standard OpenAI SDK with `baseURL: "https://modelpop.dev/v1"` (`/v1/chat/completions` or `/v1/responses`). `gpt-6.3-astra` is flat-priced across its full 1.05M context (`$1.80 / $9.00 / $0.09` cache per 1M, no 272K surcharge cliff).
+- **Claude (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`.
+
+### Async Video (`POST /v1/videos` → `GET /v1/videos/{id}` → fallback `GET /v1/videos/{id}/content`)
+- **Terminal states**:
+  - Success: `completed`, `succeeded`, `success`, `done` — **always check `payload.error` even when `status === "completed"`** (safety moderation blocks can return `completed` + `error.code: "moderation_blocked"` with no video URL).
+  - Failure (`$0` auto-refund): `failed`, `fail`, `failure`, `error`, `expired`, `cancelled`, `canceled`.
+  - Download: extract `url` / `video_url` / `output_url` from the completed poll payload; if absent, fetch binary MP4 directly from `GET /v1/videos/{id}/content` with `Authorization: Bearer $MODELPOP_API_KEY`.
+- **`seedance-2.5*` / `seedance-2.0*`**:
+  - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on `seedance-2.5-cn` for native `3840×2160`).
+  - **CRITICAL (I2V)**: Whenever passing ANY image (even a single `first_frame`), ALWAYS emit `metadata.content` (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"}]`). Do **not** rely on standalone `input_reference` alone or the frame will be ignored. Default `metadata.ratio` to `"adaptive"` when using first/last frames without a custom ratio.
+- **`MiniMax-H3` / `MiniMax-H3-Max`**:
+  - Use uppercase `resolution` (`768P`, `1080P`, `2K`; `4K` on `MiniMax-H3-Max` only).
+  - Pass aspect ratio in **`metadata.ratio`** (top-level `ratio` alone is ignored).
+  - For single first-frame I2V, use `input_reference`. For multi-image (`first_frame` + `last_frame` + `reference_image`), use **`metadata.content` ONLY** — **never send `input_reference` alongside `metadata.content`** (prevents duplicating frame #1) and cap total images to `9` (`MiniMax-H3` includes all 9 free; `H3-Max` includes 5 free, `+$0.032` each extra).
+- **`happywan` (Alibaba Wan 4)**:
+  - Uppercase `resolution` (`480P`, `720P`, `1080P`), `duration`: `-1` (smart auto) or `2..45`, `audio: true/false`, `output_format: "mp4"`.
+  - `first_frame`, `last_frame`, and `reference_images` **must be public `https://` URLs** (inline `data:image/...` base64 URIs are rejected).
+- **`wan3.0-video` / `wan3.0-video-prime`**:
+  - Uppercase `resolution` (`480P`, `720P`, `1080P`), `duration`: `-1` (smart auto) or `2..30`.
+  - **Never mix** `first_frame`/`last_frame` with `reference_image` in the same request, and **never send `last_frame` without `first_frame`**. Multi-frame or reference-image calls use `metadata.input.media` (`[{"type":"first_frame"|"last_frame"|"reference_image","url":"..."}]`) + `images`.
+- **`grok-imagine-video-1.5`**:
+  - Lowercase `resolution` (`480p`, `720p`, `1080p`), `aspect_ratio` (do not send `"adaptive"`), `generate_audio: true/false`.
+  - Use `image` (+ optional `last_frame`) for frame-guided I2V, OR `reference_images` (480p/720p only, not 1080p) for reference-to-video. **Never send `input_reference` together with `reference_images` / `images`**.
+
+### Image Generation & Editing
+- **`gpt-image-2.6-flare` / `sunburst`, `nano-banana-2.1` / `pro` / `3`**:
+  - Text-to-image: `POST /v1/images/generations` with `resolution` (`1K`/`2K`/`4K`) and `aspect_ratio`.
+  - Image editing: `POST /v1/images/edits` (multipart binary upload or JSON). When requesting `2K`/`4K` edits, pass **`resolution` + `imageSize` + `quality`** together so clarity is preserved across multipart routes.
+- **`Seedream5.5` / `Seedream5.0pro`**:
+  - Always set `n: 1` and pass `size` (`1K`, `1.5K`, `2K`, or exact 64-aligned `WxH` up to `2K`; `resolution`/`aspect_ratio` are not read by Seedream).
+  - For image editing, pass reference image(s) via **`image`** (single URL string or array of URLs — never `images`).
+- **Midjourney (No Discord Required)**:
+  - **Async grid (`midjourney-imagine`)**: `POST /generations` → poll `GET /generations/{id}` (`$0.045/grid`, text-to-image only — no reference images).
+  - **Sync V8.2 (`midjourney-imagine-v8.2`)**: `POST /v1/images/generations` (returns 4 images = `$0.18/call` 1K, `$0.224/call` 2K `--hd`, supports `--sref` & reference images).
+  - **Sync V7 (`midjourney-imagine-v7`)**: `POST /v1/images/generations` (1K `$0.045/img`; omit unsupported `--hd`, `--cref`, `--stop` flags).
+
+---
+
+## Step 4 — Troubleshooting Checklist
+
+1. **Image frame ignored on Seedance?** Move the image URL into `metadata.content` with `"role": "first_frame"`.
+2. **Duplicate frame or unexpected extra image charge on MiniMax-H3-Max?** Remove top-level `input_reference` whenever `metadata.content` is present.
+3. **Seedream returning HTTP 400 or unexpected 2K charge?** Set `n: 1`, use `size` (`1K`/`1.5K`/`2K` or `WxH`), and pass references in `image` (not `images`).
+4. **Completed video poll has no `video_url`?** First inspect `payload.error` (e.g. `moderation_blocked`); if no error, download directly via `GET /v1/videos/{id}/content`.
+5. **Network timeout during POST?** Retry with the exact same `Idempotency-Key` header — `2xx` responses replay for 24h at `$0` extra cost.

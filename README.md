@@ -1,0 +1,78 @@
+# ModelPop AI — Agent Skills
+
+Official [Agent Skills](https://agentskills.io) for **ModelPop AI** (`https://modelpop.dev`) — one OpenAI-compatible & native multimodal API gateway for frontier LLMs, video generation, image generation, and Midjourney (no Discord required).
+
+Teach **Claude Code**, **Cursor**, **Codex**, **OpenClaw**, **GitHub Copilot**, and **Antigravity** how to discover live pricing, pick cost-optimal multi-region models, build exact per-family video/image payloads, and use `Idempotency-Key` retry protection without duplicate charges.
+
+---
+
+## Install (1 Command)
+
+```bash
+npx skills add modelpop-ai/skills
+```
+
+Or install manually by copying [`skills/modelpop-api`](./skills/modelpop-api) into your agent's skills directory:
+- **Claude Code**: `~/.claude/skills/modelpop-api/` or `.claude/skills/modelpop-api/`
+- **Cursor**: `.cursor/skills/modelpop-api/`
+- **Codex / Antigravity / OpenClaw**: `.agents/skills/modelpop-api/`
+
+### Optional: Connect Live ModelPop Tools via MCP
+
+Zero-install Remote Streamable HTTP MCP (`https://modelpop.dev/mcp`):
+
+```bash
+claude mcp add --transport http modelpop https://modelpop.dev/mcp \
+  --header "Authorization: Bearer $MODELPOP_API_KEY"
+```
+
+Or local Stdio MCP (`v1.1.2`):
+
+```bash
+npx -y modelpop-mcp-server
+```
+
+---
+
+## Included Skills
+
+| Skill | Path | What It Teaches Your Coding Agent |
+| :--- | :--- | :--- |
+| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing, exact verified payloads for `Seedance 2.5` (incl. native 4K `-cn`), `MiniMax-H3` (9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana`, `Seedream`, & `Midjourney` (`v8.2`/`v7`/async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
+
+---
+
+## Live Pricing Snapshot (Pay-As-You-Go · `$0/mo` · `0%` Top-Up Fee · `$0` Failed Tasks)
+
+> Always check live `https://modelpop.dev/api/pricing` or run `node skills/modelpop-api/scripts/check-pricing.mjs` before quoting or deploying. One-time prepaid packs start at **`$5`** (`$5` / `$20` / `$50` / `$100`) via Visa, Mastercard, AMEX, Apple Pay, Google Pay, and Alipay.
+
+| Modality | Model ID | ModelPop Live Rate | Notes |
+| :--- | :--- | :--- | :--- |
+| **Text LLM** | `gpt-6.3-astra` | `$1.80` in / `$9.00` out / `$0.09` cache per 1M | Flat across 1.05M context (`-77.5%` vs official); `/v1/chat/completions` & `/v1/responses` |
+| **Text LLM** | `claude-opus-5-5` / `claude-sonnet-5-5` | `$1.25/$6.25` · `$0.62/$3.10` per 1M | Native `/v1/messages` + `/v1/chat/completions` |
+| **Text LLM** | `gemini-4-argon` / `deepseek-v4-pro` | `$0.52/$2.60` · `$0.35/$1.05` per 1M | OpenAI-compatible & native Gemini routes |
+| **Video** | `MiniMax-H3` / `MiniMax-H3-Max` | `$0.037 / $0.049 / $0.061/s` (768P–2K) | Up to 9 reference images free on `MiniMax-H3`; 4K on `H3-Max` (`$0.144/s`) |
+| **Video** | `seedance-2.5-cn` / `seedance-2.5-flash` | `~$0.119/s` (Flash 720p) · `~$0.62/s` (`-cn` native 4K) | Verified native `3840×2160` on `-cn`; `metadata.content` I2V |
+| **Video** | `grok-imagine-video-1.5` | `$0.029` (480p) · `$0.049` (720p) · `$0.088/s` (1080p) | Native audio; `image` + `last_frame` or `reference_images` |
+| **Video** | `happywan` / `wan3.0-video` | `$0.028/$0.056/$0.112/s` · `$0.029/$0.058/$0.116/s` | Supports smart auto duration (`-1`) & native audio |
+| **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.009` (1K/2K) · `$0.012` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` |
+| **Image** | `nano-banana-2.1` / `nano-banana-pro` / `nano-banana-3` | `$0.018–$0.022` · `$0.024–$0.0295` · `$0.019–$0.024` | Native 1K/2K/4K tiers |
+| **Image** | `Seedream5.5` / `Seedream5.0pro` | `$0.017/$0.029` · `$0.029/$0.058` | Explicit `size` (`1K`/`1.5K`/`2K` or `WxH`), `n=1` |
+| **Image** | `midjourney-imagine` / `v8.2` / `v7` | `$0.045/grid` (async) · `$0.045/img` 1K (`$0.056/img` 2K `--hd`) | No Discord account required |
+
+---
+
+## Ecosystem & Verification Links
+
+- **Docs & Interactive Pricing**: [modelpop.dev/docs](https://modelpop.dev/docs/) · [modelpop.dev/pricing](https://modelpop.dev/pricing) · [modelpop.dev/calculator](https://modelpop.dev/calculator)
+- **Live Machine-Readable Feeds**: [`/api/pricing`](https://modelpop.dev/api/pricing) · [`/api/public/reliability`](https://modelpop.dev/api/public/reliability) · [`/llms.txt`](https://modelpop.dev/llms.txt)
+- **Official Integrations**:
+  - Remote & Stdio MCP: [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
+  - ComfyUI Custom Nodes: [modelpop-ai/comfyui-modelpop](https://github.com/modelpop-ai/comfyui-modelpop)
+  - n8n Community Node: [modelpop-ai/n8n-nodes-modelpop](https://github.com/modelpop-ai/n8n-nodes-modelpop) (`n8n-nodes-modelpop`)
+  - Code Examples & `fal.subscribe()` / `replicate.run()` Adapters: [modelpop-ai/modelpop-examples](https://github.com/modelpop-ai/modelpop-examples)
+  - Daily Open Price Benchmarks: [modelpop-ai/benchmarks](https://github.com/modelpop-ai/benchmarks)
+
+## License
+
+MIT — see [`LICENSE`](./LICENSE).
