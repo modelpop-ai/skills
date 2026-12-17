@@ -3,8 +3,8 @@ name: modelpop-api
 description: >-
   Integrate and call ModelPop AI (https://modelpop.dev) unified APIs for text LLMs
   (GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
-  generation (Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0,
-  Grok Imagine Video 1.5), image generation/editing (GPT Image 2.6, Nano Banana, Seedream),
+  generation (Sand AI Magi-2, Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan,
+  Wan 3.0, Grok Imagine Video 1.5), image generation/editing (GPT Image 2.6, Nano Banana, Seedream),
   and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
   debugging ModelPop API calls, checking live ModelPop pricing/reliability, setting up
   ModelPop MCP, or avoiding video/image payload and retry-billing bugs.
@@ -12,7 +12,7 @@ license: MIT
 compatibility: Works with curl, Node.js 18+, Python 3.9+, OpenAI SDK, Anthropic SDK, and MCP clients. Optional helper script requires Node.js 20+.
 metadata:
   author: modelpop-ai
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://modelpop.dev
 ---
 
@@ -77,8 +77,11 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 - **`seedance-2.5*` / `seedance-2.0*`**:
   - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on `seedance-2.5-cn` for native `3840×2160`).
   - **CRITICAL (I2V)**: Whenever passing ANY image (even a single `first_frame`), ALWAYS emit `metadata.content` (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"}]`). Do **not** rely on standalone `input_reference` alone or the frame will be ignored. Default `metadata.ratio` to `"adaptive"` when using first/last frames without a custom ratio.
+- **`magi-2` (Sand AI)**:
+  - Native `1080P` (`1920×1080`, 25fps) + synchronized 44.1 kHz stereo audio (`generate_audio: true/false`), watermark-free by default (`$0.072/s`).
+  - Integer `duration`: `4..30` (`duration=-1` is disabled — always pass an integer seconds value), `ratio` (e.g. `"16:9"`, `"9:16"`), and multimodal reference inputs up to `10` images / `5` videos / `5` audios (`{url, role}` for first/last frame).
 - **`MiniMax-H3` / `MiniMax-H3-Max`**:
-  - Use uppercase `resolution` (`768P`, `1080P`, `2K`; `4K` on `MiniMax-H3-Max` only).
+  - Use uppercase `resolution` (`768P`, `1080P`, `2K`; `4K` on `MiniMax-H3-Max` only). Fast primary tier on `MiniMax-H3` covers `4–30s`.
   - Pass aspect ratio in **`metadata.ratio`** (top-level `ratio` alone is ignored).
   - For single first-frame I2V, use `input_reference`. For multi-image (`first_frame` + `last_frame` + `reference_image`), use **`metadata.content` ONLY** — **never send `input_reference` alongside `metadata.content`** (prevents duplicating frame #1) and cap total images to `9` (`MiniMax-H3` includes all 9 free; `H3-Max` includes 5 free, `+$0.032` each extra).
 - **`happywan` (Alibaba Wan 4)**:
@@ -96,7 +99,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
   - Text-to-image: `POST /v1/images/generations` with `resolution` (`1K`/`2K`/`4K`) and `aspect_ratio`.
   - Image editing: `POST /v1/images/edits` (multipart binary upload or JSON). When requesting `2K`/`4K` edits, pass **`resolution` + `imageSize` + `quality`** together so clarity is preserved across multipart routes.
 - **`Seedream5.5` / `Seedream5.0pro`**:
-  - Always set `n: 1` and pass `size` (`1K`, `1.5K`, `2K`, or exact 64-aligned `WxH` up to `2K`; `resolution`/`aspect_ratio` are not read by Seedream).
+  - Always set `n: 1` and pass `size` (`1K`, `1.5K`, `2K`, or exact 64-aligned `WxH` up to `2K`; `Seedream5.5` supports 1K/1.5K/2K only — no 4K; `resolution`/`aspect_ratio` are not read by Seedream).
   - For image editing, pass reference image(s) via **`image`** (single URL string or array of URLs — never `images`).
 - **Midjourney (No Discord Required)**:
   - **Async grid (`midjourney-imagine`)**: `POST /generations` → poll `GET /generations/{id}` (`$0.045/grid`, text-to-image only — no reference images).

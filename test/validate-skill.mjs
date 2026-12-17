@@ -71,6 +71,7 @@ const DOCUMENTED_MODELS = [
   'grok-4.7',
   'MiniMax-H3',
   'MiniMax-H3-Max',
+  'magi-2',
   'seedance-2.5',
   'seedance-2.5-cn',
   'seedance-2.5-flash',

@@ -26,7 +26,7 @@ claude mcp add --transport http modelpop https://modelpop.dev/mcp \
   --header "Authorization: Bearer $MODELPOP_API_KEY"
 ```
 
-Or local Stdio MCP (`v1.1.2`):
+Or local Stdio MCP (`v1.1.3`):
 
 ```bash
 npx -y modelpop-mcp-server
@@ -38,7 +38,7 @@ npx -y modelpop-mcp-server
 
 | Skill | Path | What It Teaches Your Coding Agent |
 | :--- | :--- | :--- |
-| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing, exact verified payloads for `Seedance 2.5` (incl. native 4K `-cn`), `MiniMax-H3` (9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana`, `Seedream`, & `Midjourney` (`v8.2`/`v7`/async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
+| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing, exact verified payloads for `Magi-2` (Sand AI 1080P native audio), `Seedance 2.5` (incl. native 4K `-cn`), `MiniMax-H3` (4–30s, 9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana`, `Seedream`, & `Midjourney` (`v8.2`/`v7`/async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
 
 ---
 
@@ -51,13 +51,14 @@ npx -y modelpop-mcp-server
 | **Text LLM** | `gpt-6.3-astra` | `$1.80` in / `$9.00` out / `$0.09` cache per 1M | Flat across 1.05M context (`-77.5%` vs official); `/v1/chat/completions` & `/v1/responses` |
 | **Text LLM** | `claude-opus-5-5` / `claude-sonnet-5-5` | `$1.25/$6.25` · `$0.62/$3.10` per 1M | Native `/v1/messages` + `/v1/chat/completions` |
 | **Text LLM** | `gemini-4-argon` / `deepseek-v4-pro` | `$0.52/$2.60` · `$0.35/$1.05` per 1M | OpenAI-compatible & native Gemini routes |
-| **Video** | `MiniMax-H3` / `MiniMax-H3-Max` | `$0.037 / $0.049 / $0.061/s` (768P–2K) | Up to 9 reference images free on `MiniMax-H3`; 4K on `H3-Max` (`$0.144/s`) |
+| **Video** | `magi-2` (Sand AI) | `$0.072/s` (1080P native audio-video) | Integer `4–30s`, watermark-free, up to 10 imgs / 5 videos / 5 audios (`-10%` vs official, `-28%` vs fal.ai) |
+| **Video** | `MiniMax-H3` / `MiniMax-H3-Max` | `$0.037 / $0.049 / $0.061/s` (768P–2K) | `4–30s` fast tier & up to 9 reference images free on `MiniMax-H3`; 4K on `H3-Max` (`$0.144/s`) |
 | **Video** | `seedance-2.5-cn` / `seedance-2.5-flash` | `~$0.119/s` (Flash 720p) · `~$0.62/s` (`-cn` native 4K) | Verified native `3840×2160` on `-cn`; `metadata.content` I2V |
 | **Video** | `grok-imagine-video-1.5` | `$0.029` (480p) · `$0.049` (720p) · `$0.088/s` (1080p) | Native audio; `image` + `last_frame` or `reference_images` |
 | **Video** | `happywan` / `wan3.0-video` | `$0.028/$0.056/$0.112/s` · `$0.029/$0.058/$0.116/s` | Supports smart auto duration (`-1`) & native audio |
-| **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.009` (1K/2K) · `$0.012` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` |
+| **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.011` (1K/2K) · `$0.015` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` (`79%–90%` off official) |
 | **Image** | `nano-banana-2.1` / `nano-banana-pro` / `nano-banana-3` | `$0.018–$0.022` · `$0.024–$0.0295` · `$0.019–$0.024` | Native 1K/2K/4K tiers |
-| **Image** | `Seedream5.5` / `Seedream5.0pro` | `$0.017/$0.029` · `$0.029/$0.058` | Explicit `size` (`1K`/`1.5K`/`2K` or `WxH`), `n=1` |
+| **Image** | `Seedream5.5` / `Seedream5.0pro` | `$0.017/$0.029` · `$0.029/$0.058` | Explicit `size` (`1K`/`1.5K`/`2K` or `WxH`; no 4K on 5.5), `n=1` |
 | **Image** | `midjourney-imagine` / `v8.2` / `v7` | `$0.045/grid` (async) · `$0.045/img` 1K (`$0.056/img` 2K `--hd`) | No Discord account required |
 
 ---
