@@ -26,7 +26,7 @@ claude mcp add --transport http modelpop https://modelpop.dev/mcp \
   --header "Authorization: Bearer $MODELPOP_API_KEY"
 ```
 
-Or local Stdio MCP (`v1.1.3`):
+Or local Stdio MCP:
 
 ```bash
 npx -y modelpop-mcp-server
