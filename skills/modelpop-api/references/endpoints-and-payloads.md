@@ -110,7 +110,33 @@ curl -sS https://modelpop.dev/v1/videos \
   }'
 ```
 
-### C. HappyWan (`happywan` — Alibaba Wan 4, 2–45s or `-1` Smart Auto)
+### C. Sand AI Magi-2 (`magi-2` — 1080p Native Audio-Video, 4–30s Integer)
+
+**Rules**:
+- Integer `duration` between `4` and `30` seconds only (`duration: -1` smart auto is NOT supported).
+- Native `1080P` (`1920x1080`, 25fps) + synchronized 44.1 kHz stereo audio (`generate_audio: true`), `$0.072/s` (`10%` below Sand AI official `$0.08/s` & `28%` below fal.ai `$0.10/s`).
+- Supports up to 10 images (`images: [{url, role}]` where `role` is `first_frame` / `last_frame` / `reference_image`), 5 videos, and 5 audio references — all media inputs MUST be public `https://` URLs (no inline `data:` base64).
+
+```bash
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: magi2-shot-001" \
+  -d '{
+    "model": "magi-2",
+    "prompt": "Rainy neon Tokyo back-alley ramen chef tossing sizzling noodles in a wok, smooth 35mm dolly-in, synchronized wok sizzle and rain ambience, no background music",
+    "duration": 6,
+    "seconds": "6",
+    "resolution": "1080P",
+    "ratio": "16:9",
+    "generate_audio": true,
+    "images": [
+      {"url": "https://example.com/start-frame.png", "role": "first_frame"}
+    ]
+  }'
+```
+
+### D. HappyWan (`happywan` — Alibaba Wan 4, 2–45s or `-1` Smart Auto)
 
 **Rule**: `first_frame`, `last_frame`, and `reference_images` MUST be public `https://` URLs (inline `data:image/...` base64 URIs are not accepted).
 
@@ -132,7 +158,7 @@ curl -sS https://modelpop.dev/v1/videos \
   }'
 ```
 
-### D. Wan 3.0 (`wan3.0-video` / `wan3.0-video-prime`)
+### E. Wan 3.0 (`wan3.0-video` / `wan3.0-video-prime`)
 
 **Rules**:
 - Supports `duration: -1` (smart auto) or `2..30`.
@@ -166,7 +192,7 @@ curl -sS https://modelpop.dev/v1/videos \
   }'
 ```
 
-### E. Grok Imagine Video 1.5 (`grok-imagine-video-1.5`)
+### F. Grok Imagine Video 1.5 (`grok-imagine-video-1.5`)
 
 **Rules**:
 - Use `image` (+ optional `last_frame`) for frame-guided I2V, OR `reference_images` (480p/720p only — not 1080p) for reference-to-video.
@@ -189,7 +215,7 @@ curl -sS https://modelpop.dev/v1/videos \
   }'
 ```
 
-### F. Polling & Fallback Content Download
+### G. Polling & Fallback Content Download
 
 ```bash
 # 1. Poll task status (check payload.error even if status == "completed"!)
