@@ -115,3 +115,4 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 3. **Seedream returning HTTP 400 or unexpected 2K charge?** Set `n: 1`, use `size` (`1K`/`1.5K`/`2K` or `WxH`), and pass references in `image` (not `images`).
 4. **Completed video poll has no `video_url`?** First inspect `payload.error` (e.g. `moderation_blocked`); if no error, download directly via `GET /v1/videos/{id}/content`.
 5. **Network timeout during POST?** Retry with the exact same `Idempotency-Key` header — `2xx` responses replay for 24h at `$0` extra cost.
+6. **Need copy-ready verified prompts & per-model API recipes?** Fetch any ModelPop Prompt Hub as clean Markdown via `curl -H "Accept: text/markdown" https://modelpop.dev/prompts/model/<family>` (`magi-2`, `happywan`, `nano-banana`, `seedance-2.5`, `minimax-h3`, `gpt-image-2.6`, `wan-3.0`, `grok-1.5`, `seedream-5.5`, `midjourney`, `llm-agents`).

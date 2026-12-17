@@ -63,6 +63,15 @@ npx -y modelpop-mcp-server
 
 ---
 
+## Verified Model Prompt & Production API Spec Hubs (Markdown-Ready for Agents)
+
+Fetch any hub below directly in your coding agent with `Accept: text/markdown` (103 copy-ready recipes · 79 visual demos · exact USD pricing & parameter guardrails):
+- **Full Library:** [`https://modelpop.dev/prompts`](https://modelpop.dev/prompts)
+- **Video Hubs:** [`magi-2`](https://modelpop.dev/prompts/model/magi-2) (`$0.072/s`) · [`happywan`](https://modelpop.dev/prompts/model/happywan) (`$0.028–$0.112/s`) · [`seedance-2.5`](https://modelpop.dev/prompts/model/seedance-2.5) (`~$0.119–$0.622/s`) · [`minimax-h3`](https://modelpop.dev/prompts/model/minimax-h3) (`$0.037–$0.061/s`) · [`wan-3.0`](https://modelpop.dev/prompts/model/wan-3.0) · [`grok-1.5`](https://modelpop.dev/prompts/model/grok-1.5)
+- **Image & LLM Hubs:** [`nano-banana`](https://modelpop.dev/prompts/model/nano-banana) (`$0.018–$0.0295`) · [`gpt-image-2.6`](https://modelpop.dev/prompts/model/gpt-image-2.6) (`$0.011–$0.016`) · [`seedream-5.5`](https://modelpop.dev/prompts/model/seedream-5.5) · [`midjourney`](https://modelpop.dev/prompts/model/midjourney) · [`llm-agents`](https://modelpop.dev/prompts/model/llm-agents)
+
+---
+
 ## Ecosystem & Verification Links
 
 - **Docs & Interactive Pricing**: [modelpop.dev/docs](https://modelpop.dev/docs/) · [modelpop.dev/pricing](https://modelpop.dev/pricing) · [modelpop.dev/calculator](https://modelpop.dev/calculator)
