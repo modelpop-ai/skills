@@ -76,7 +76,9 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
   - Download: extract `url` / `video_url` / `output_url` from the completed poll payload; if absent, fetch binary MP4 directly from `GET /v1/videos/{id}/content` with `Authorization: Bearer $MODELPOP_API_KEY`.
 - **`seedance-2.5*` / `seedance-2.0*`**:
   - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on `seedance-2.5-cn` for native `3840×2160`).
-  - **CRITICAL (I2V)**: Whenever passing ANY image (even a single `first_frame`), ALWAYS emit `metadata.content` (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"}]`). Do **not** rely on standalone `input_reference` alone or the frame will be ignored. Default `metadata.ratio` to `"adaptive"` when using first/last frames without a custom ratio.
+  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.4`)**:
+    - For single `first_frame` or multi-reference images **without** `last_frame`, pass top-level **`input_reference` + `images`** (omit `metadata.content` and do not force `ratio: "adaptive"`).
+    - For two-frame **`first_frame` + `last_frame`** transitions (supported across `480p`–`4k`), pass **`metadata.content`** (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"},{"type":"image_url","image_url":{"url":"..."},"role":"last_frame"}]`).
 - **`magi-2` (Sand AI)**:
   - Native `1080P` (`1920×1080`, 25fps) + synchronized 44.1 kHz stereo audio (`generate_audio: true/false`), watermark-free by default (`$0.072/s`).
   - Integer `duration`: `4..30` (`duration=-1` is disabled — always pass an integer seconds value), `ratio` (e.g. `"16:9"`, `"9:16"`), and multimodal reference inputs up to `10` images / `5` videos / `5` audios (`{url, role}` for first/last frame).
@@ -110,7 +112,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 
 ## Step 4 — Troubleshooting Checklist
 
-1. **Image frame ignored on Seedance?** Move the image URL into `metadata.content` with `"role": "first_frame"`.
+1. **Seedance I2V frame not taking effect or returning 400?** Use `input_reference` + `images` for single-frame / reference-only calls (without forcing `"adaptive"`), and use `metadata.content` (`first_frame` + `last_frame`) for two-frame transitions.
 2. **Duplicate frame or unexpected extra image charge on MiniMax-H3-Max?** Remove top-level `input_reference` whenever `metadata.content` is present.
 3. **Seedream returning HTTP 400 or unexpected 2K charge?** Set `n: 1`, use `size` (`1K`/`1.5K`/`2K` or `WxH`), and pass references in `image` (not `images`).
 4. **Completed video poll has no `video_url`?** First inspect `payload.error` (e.g. `moderation_blocked`); if no error, download directly via `GET /v1/videos/{id}/content`.

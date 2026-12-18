@@ -53,7 +53,7 @@ npx -y modelpop-mcp-server
 | **Text LLM** | `gemini-4-argon` / `deepseek-v4-pro` | `$0.52/$2.60` · `$0.35/$1.05` per 1M | OpenAI-compatible & native Gemini routes |
 | **Video** | `magi-2` (Sand AI) | `$0.072/s` (1080P native audio-video) | Integer `4–30s`, watermark-free, up to 10 imgs / 5 videos / 5 audios (`-10%` vs official, `-28%` vs fal.ai) |
 | **Video** | `MiniMax-H3` / `MiniMax-H3-Max` | `$0.037 / $0.049 / $0.061/s` (768P–2K) | `4–30s` fast tier & up to 9 reference images free on `MiniMax-H3`; 4K on `H3-Max` (`$0.144/s`) |
-| **Video** | `seedance-2.5-cn` / `seedance-2.5-flash` | `~$0.119/s` (Flash 720p) · `~$0.62/s` (`-cn` native 4K) | Verified native `3840×2160` on `-cn`; `metadata.content` I2V |
+| **Video** | `seedance-2.5-cn` / `seedance-2.5-flash` | `~$0.119/s` (Flash 720p) · `~$0.62/s` (`-cn` native 4K) | Verified native `3840×2160` on `-cn`; `input_reference + images` I2V & `metadata.content` two-frame |
 | **Video** | `grok-imagine-video-1.5` | `$0.029` (480p) · `$0.049` (720p) · `$0.088/s` (1080p) | Native audio; `image` + `last_frame` or `reference_images` |
 | **Video** | `happywan` / `wan3.0-video` | `$0.028/$0.056/$0.112/s` · `$0.029/$0.058/$0.116/s` | Supports smart auto duration (`-1`) & native audio |
 | **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.011` (1K/2K) · `$0.015` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` (`79%–90%` off official) |

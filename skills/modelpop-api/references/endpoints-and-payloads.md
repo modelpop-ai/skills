@@ -50,9 +50,12 @@ Always include `Idempotency-Key` on `POST /v1/videos` so client/network retries 
 
 ### A. Seedance 2.5 (`seedance-2.5-cn` Native 4K / `seedance-2.5-flash` / `seedance-2.5`)
 
-**Rule**: Any image input — even a single `first_frame` — MUST be placed inside `metadata.content`.
+**Rules (Aligned with Studio & MCP `v1.1.4`)**:
+- Single `first_frame` or multi-reference without `last_frame`: pass `input_reference` + `images` (omit `metadata.content`, do not force `"adaptive"`).
+- Two-frame `first_frame` + `last_frame` transition (works across `480p`–`4k`): pass `metadata.content` with `first_frame` and `last_frame` entries.
 
 ```bash
+# Single first-frame I2V (preferred for single frame or multi-ref without last_frame)
 curl -sS https://modelpop.dev/v1/videos \
   -H "Authorization: Bearer $MODELPOP_API_KEY" \
   -H "Content-Type: application/json" \
@@ -63,19 +66,32 @@ curl -sS https://modelpop.dev/v1/videos \
     "duration": 5,
     "seconds": "5",
     "resolution": "4k",
-    "aspect_ratio": "adaptive",
+    "ratio": "16:9",
     "generate_audio": true,
     "input_reference": "https://example.com/first-frame.png",
+    "images": ["https://example.com/first-frame.png"]
+  }'
+
+# Two-frame first_frame + last_frame transition (480p–4k)
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seedance-twoframe-001" \
+  -d '{
+    "model": "seedance-2.5-flash",
+    "prompt": "Smooth camera push transitioning from dusk alley to rooftop sunrise",
+    "duration": 5,
+    "seconds": "5",
+    "resolution": "480p",
+    "ratio": "16:9",
+    "generate_audio": true,
     "metadata": {
-      "resolution": "4k",
-      "ratio": "adaptive",
+      "resolution": "480p",
+      "ratio": "16:9",
       "generate_audio": true,
       "content": [
-        {
-          "type": "image_url",
-          "image_url": {"url": "https://example.com/first-frame.png"},
-          "role": "first_frame"
-        }
+        {"type": "image_url", "image_url": {"url": "https://example.com/first-frame.png"}, "role": "first_frame"},
+        {"type": "image_url", "image_url": {"url": "https://example.com/last-frame.png"}, "role": "last_frame"}
       ]
     }
   }'
