@@ -80,7 +80,7 @@ Fetch any hub below directly in your coding agent with `Accept: text/markdown` (
 - **Live Machine-Readable Feeds**: [`/api/pricing`](https://modelpop.dev/api/pricing) · [`/api/public/reliability`](https://modelpop.dev/api/public/reliability) · [`/llms.txt`](https://modelpop.dev/llms.txt)
 - **Official Integrations**:
   - Remote & Stdio MCP (`v1.1.7`): [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
-  - Standalone Zero-Dependency SDKs (MIT): [`magi-2-api`](https://github.com/modelpop-ai/magi-2-api) · [`happywan-api`](https://github.com/modelpop-ai/happywan-api) · [`midjourney-rest-api`](https://github.com/modelpop-ai/midjourney-rest-api) · [`nano-banana-3-api`](https://github.com/modelpop-ai/nano-banana-3-api)
+  - Standalone Zero-Dependency SDKs (MIT): [`seedance-2-6-api`](https://github.com/modelpop-ai/seedance-2-6-api) · [`kling-4-5-api`](https://github.com/modelpop-ai/kling-4-5-api) · [`magi-2-api`](https://github.com/modelpop-ai/magi-2-api) · [`happywan-api`](https://github.com/modelpop-ai/happywan-api) · [`midjourney-rest-api`](https://github.com/modelpop-ai/midjourney-rest-api) · [`nano-banana-3-api`](https://github.com/modelpop-ai/nano-banana-3-api)
   - ComfyUI Custom Nodes: [modelpop-ai/comfyui-modelpop](https://github.com/modelpop-ai/comfyui-modelpop)
   - n8n Community Node: [modelpop-ai/n8n-nodes-modelpop](https://github.com/modelpop-ai/n8n-nodes-modelpop) (`n8n-nodes-modelpop`)
   - Code Examples & `fal.subscribe()` / `replicate.run()` Adapters: [modelpop-ai/modelpop-examples](https://github.com/modelpop-ai/modelpop-examples)
