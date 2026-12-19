@@ -3,16 +3,17 @@ name: modelpop-api
 description: >-
   Integrate and call ModelPop AI (https://modelpop.dev) unified APIs for text LLMs
   (GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
-  generation (Sand AI Magi-2, Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan,
-  Wan 3.0, Grok Imagine Video 1.5), image generation/editing (GPT Image 2.6, Nano Banana, Seedream),
+  generation (Seedance 2.6 & 2.6-Flash Omni-Ref 4K, Kling 4.5 Preview 45s 1080P, Sand AI Magi-2,
+  Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0, Grok Imagine Video 1.5),
+  image generation/editing (GPT Image 2.6, Nano Banana 3 14-ref edits, Seedream),
   and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
   debugging ModelPop API calls, checking live ModelPop pricing/reliability, setting up
-  ModelPop MCP, or avoiding video/image payload and retry-billing bugs.
+  ModelPop MCP (v1.1.7), or avoiding video/image payload and retry-billing bugs.
 license: MIT
 compatibility: Works with curl, Node.js 18+, Python 3.9+, OpenAI SDK, Anthropic SDK, and MCP clients. Optional helper script requires Node.js 20+.
 metadata:
   author: modelpop-ai
-  version: "1.1.0"
+  version: "1.2.0"
   homepage: https://modelpop.dev
 ---
 
@@ -26,7 +27,7 @@ Use this skill to integrate **ModelPop AI** (`https://modelpop.dev`) accurately 
 - **Auth Header**: `Authorization: Bearer $MODELPOP_API_KEY` (Anthropic `/v1/messages` also accepts `x-api-key: $MODELPOP_API_KEY`)
 - **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via Card, Apple Pay, Google Pay, or Alipay — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks.
 - **Privacy & Media Egress**: No gateway media archiving or model training; optional Enterprise ZDR routing & formal DPA (`hi@modelpop.dev`). Media outputs are served through branded `https://modelpop.dev/v1/media/*` URLs.
-- **Zero-Install MCP**: `https://modelpop.dev/mcp` (Remote Streamable HTTP) or `npx -y modelpop-mcp-server` (Stdio).
+- **Zero-Install MCP (`v1.1.7`)**: `https://modelpop.dev/mcp` (Remote Streamable HTTP, `2025-03-26`) or `npx -y modelpop-mcp-server` (Stdio).
 
 ---
 
@@ -74,14 +75,20 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
   - Success: `completed`, `succeeded`, `success`, `done` — **always check `payload.error` even when `status === "completed"`** (safety moderation blocks can return `completed` + `error.code: "moderation_blocked"` with no video URL).
   - Failure (`$0` auto-refund): `failed`, `fail`, `failure`, `error`, `expired`, `cancelled`, `canceled`.
   - Download: extract `url` / `video_url` / `output_url` from the completed poll payload; if absent, fetch binary MP4 directly from `GET /v1/videos/{id}/content` with `Authorization: Bearer $MODELPOP_API_KEY`.
+- **`seedance-2.6` & `seedance-2.6-flash` (ByteDance Omni-Reference + Native 4K)**:
+  - Integer `duration`: `4..30` (`duration=-1` is disabled), native 44.1 kHz stereo audio always included; supports `POST /v1/videos` AND BytePlus-native `/api/v3/contents/generations/tasks`.
+  - Resolutions: `seedance-2.6` supports `720p` (`$0.189/s`), `1080p` (`$0.429/s`), and native `4k` (`$0.719/s`; with `video_urls` ref video: deterministic flat `$0.319/$0.699/$1.29/s` per output second, `$0` audio fee; up to `30` images / `10` videos / `10` audios). `seedance-2.6-flash` supports `720p` (`$0.119/s`) and `1080p` (`$0.269/s`; with ref video `$0.199/$0.449/s`; up to `10` images / `5` videos / `5` audios; no 4K).
+  - **Async Production Queue Expectation**: Typical render `~5 min` (`8–15 min` at peak / 4K / long clips) — always poll every `10–15s` with client timeout `>= 20 min` and deterministic `Idempotency-Key`.
+- **`kling-4.5-preview` (Kling AI 1080P Long Takes)**:
+  - Flat **`$0.149/s`** (`1080P` only — no 480p/720p), integer `duration`: `4..45` continuous shots, native 44.1 kHz stereo audio, prompt up to 2,500 chars; supports `start_image_url` / `end_image_url` (no reference video/audio). Same async production queue (`~5–15 min`, poll `10–15s`, timeout `>= 20 min`).
 - **`seedance-2.5*` / `seedance-2.0*`**:
-  - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on `seedance-2.5-cn` for native `3840×2160`).
-  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.4`)**:
+  - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on multi-tier `seedance-2.5-cn` for 100% native `3840×2160` — zero upscaling).
+  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.7`)**:
     - For single `first_frame` or multi-reference images **without** `last_frame`, pass top-level **`input_reference` + `images`** (omit `metadata.content` and do not force `ratio: "adaptive"`).
     - For two-frame **`first_frame` + `last_frame`** transitions (supported across `480p`–`4k`), pass **`metadata.content`** (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"},{"type":"image_url","image_url":{"url":"..."},"role":"last_frame"}]`).
 - **`magi-2` (Sand AI)**:
   - Native `1080P` (`1920×1080`, 25fps) + synchronized 44.1 kHz stereo audio (`generate_audio: true/false`), watermark-free by default (`$0.072/s`).
-  - Integer `duration`: `4..30` (`duration=-1` is disabled — always pass an integer seconds value), `ratio` (e.g. `"16:9"`, `"9:16"`), and multimodal reference inputs up to `10` images / `5` videos / `5` audios (`{url, role}` for first/last frame).
+  - Integer `duration`: `4..30` (`duration=-1` is disabled — always pass an integer seconds value), `ratio` (e.g. `"16:9"`, `"9:16"`), and multimodal reference inputs up to `10` images / `5` videos (`videos`) / `5` audios (`audios`) via public `https://` URLs (`{url, role}` for first/last frame).
 - **`MiniMax-H3` / `MiniMax-H3-Max`**:
   - Use uppercase `resolution` (`768P`, `1080P`, `2K`; `4K` on `MiniMax-H3-Max` only). Fast primary tier on `MiniMax-H3` covers `4–30s`.
   - Pass aspect ratio in **`metadata.ratio`** (top-level `ratio` alone is ignored).
@@ -99,7 +106,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 ### Image Generation & Editing
 - **`gpt-image-2.6-flare` / `sunburst`, `nano-banana-2.1` / `pro` / `3`**:
   - Text-to-image: `POST /v1/images/generations` with `resolution` (`1K`/`2K`/`4K`) and `aspect_ratio`.
-  - Image editing: `POST /v1/images/edits` (multipart binary upload or JSON). When requesting `2K`/`4K` edits, pass **`resolution` + `imageSize` + `quality`** together so clarity is preserved across multipart routes.
+  - Image editing: `POST /v1/images/edits` (multipart binary upload using `image` for single or `image[]` for multi-ref — up to `14` reference images on `nano-banana-3` — or JSON). When requesting `2K`/`4K` edits, pass **`resolution` + `imageSize` + `quality`** together so clarity is preserved across multipart routes.
 - **`Seedream5.5` / `Seedream5.0pro`**:
   - Always set `n: 1` and pass `size` (`1K`, `1.5K`, `2K`, or exact 64-aligned `WxH` up to `2K`; `Seedream5.5` supports 1K/1.5K/2K only — no 4K; `resolution`/`aspect_ratio` are not read by Seedream).
   - For image editing, pass reference image(s) via **`image`** (single URL string or array of URLs — never `images`).

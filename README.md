@@ -38,7 +38,7 @@ npx -y modelpop-mcp-server
 
 | Skill | Path | What It Teaches Your Coding Agent |
 | :--- | :--- | :--- |
-| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing, exact verified payloads for `Magi-2` (Sand AI 1080P native audio), `Seedance 2.5` (incl. native 4K `-cn`), `MiniMax-H3` (4–30s, 9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana`, `Seedream`, & `Midjourney` (`v8.2`/`v7`/async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
+| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing, exact verified payloads for `Seedance 2.6 / 2.6-Flash` (native 4K + full Omni-Ref `video_urls`/`audio_urls`), `Kling 4.5 Preview` (`1080P` 4–45s), `Magi-2` (Sand AI 1080P stereo audio), `Seedance 2.5` (multi-tier native 4K `-cn`), `MiniMax-H3` (4–30s, 9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana 3` (14-ref edits), `Seedream`, & `Midjourney` (`v8.2`/`v7`/async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
 
 ---
 
@@ -51,9 +51,11 @@ npx -y modelpop-mcp-server
 | **Text LLM** | `gpt-6.3-astra` | `$1.80` in / `$9.00` out / `$0.09` cache per 1M | Flat across 1.05M context (`-77.5%` vs official); `/v1/chat/completions` & `/v1/responses` |
 | **Text LLM** | `claude-opus-5-5` / `claude-sonnet-5-5` | `$1.25/$6.25` · `$0.62/$3.10` per 1M | Native `/v1/messages` + `/v1/chat/completions` |
 | **Text LLM** | `gemini-4-argon` / `deepseek-v4-pro` | `$0.52/$2.60` · `$0.35/$1.05` per 1M | OpenAI-compatible & native Gemini routes |
+| **Video** | `seedance-2.6` / `seedance-2.6-flash` | `2.6`: `$0.189/$0.429/$0.719/s` (720p/1080p/4K) · `Flash`: `$0.119/$0.269/s` (w/ ref video flat `$0.319/$0.699/$1.29/s` & `$0.199/$0.449/s`) | `4–30s` int, native stereo audio, full Omni-Ref (`video_urls` `@Video1`, `≤30` imgs on `2.6`); `-25%–33%` vs BytePlus; async production queue (`~5–15 min`, poll `10–15s`, timeout `≥20m`) |
+| **Video** | `kling-4.5-preview` | `$0.149/s` flat (`1080P` only) | `4–45s` continuous shots, native stereo audio, `start_image_url`/`end_image_url` (`-24%` promo / `-39%` list); async queue (`~5–15 min`) |
 | **Video** | `magi-2` (Sand AI) | `$0.072/s` (1080P native audio-video) | Integer `4–30s`, watermark-free, up to 10 imgs / 5 videos / 5 audios (`-10%` vs official, `-28%` vs fal.ai) |
 | **Video** | `MiniMax-H3` / `MiniMax-H3-Max` | `$0.037 / $0.049 / $0.061/s` (768P–2K) | `4–30s` fast tier & up to 9 reference images free on `MiniMax-H3`; 4K on `H3-Max` (`$0.144/s`) |
-| **Video** | `seedance-2.5-cn` / `seedance-2.5-flash` | `~$0.119/s` (Flash 720p) · `~$0.62/s` (`-cn` native 4K) | Verified native `3840×2160` on `-cn`; `input_reference + images` I2V & `metadata.content` two-frame |
+| **Video** | `seedance-2.5-cn` / `seedance-2.5-flash` | `~$0.119/s` (Flash 720p) · `~$0.62/s` (`-cn` native 4K) | Multi-tier verified 100% native `3840×2160` on `-cn` (zero upscaling); `input_reference + images` I2V & `metadata.content` two-frame |
 | **Video** | `grok-imagine-video-1.5` | `$0.029` (480p) · `$0.049` (720p) · `$0.088/s` (1080p) | Native audio; `image` + `last_frame` or `reference_images` |
 | **Video** | `happywan` / `wan3.0-video` | `$0.028/$0.056/$0.112/s` · `$0.029/$0.058/$0.116/s` | Supports smart auto duration (`-1`) & native audio |
 | **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.011` (1K/2K) · `$0.015` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` (`79%–90%` off official) |
@@ -77,7 +79,8 @@ Fetch any hub below directly in your coding agent with `Accept: text/markdown` (
 - **Docs & Interactive Pricing**: [modelpop.dev/docs](https://modelpop.dev/docs/) · [modelpop.dev/pricing](https://modelpop.dev/pricing) · [modelpop.dev/calculator](https://modelpop.dev/calculator)
 - **Live Machine-Readable Feeds**: [`/api/pricing`](https://modelpop.dev/api/pricing) · [`/api/public/reliability`](https://modelpop.dev/api/public/reliability) · [`/llms.txt`](https://modelpop.dev/llms.txt)
 - **Official Integrations**:
-  - Remote & Stdio MCP: [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
+  - Remote & Stdio MCP (`v1.1.7`): [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
+  - Standalone Zero-Dependency SDKs (MIT): [`magi-2-api`](https://github.com/modelpop-ai/magi-2-api) · [`happywan-api`](https://github.com/modelpop-ai/happywan-api) · [`midjourney-rest-api`](https://github.com/modelpop-ai/midjourney-rest-api) · [`nano-banana-3-api`](https://github.com/modelpop-ai/nano-banana-3-api)
   - ComfyUI Custom Nodes: [modelpop-ai/comfyui-modelpop](https://github.com/modelpop-ai/comfyui-modelpop)
   - n8n Community Node: [modelpop-ai/n8n-nodes-modelpop](https://github.com/modelpop-ai/n8n-nodes-modelpop) (`n8n-nodes-modelpop`)
   - Code Examples & `fal.subscribe()` / `replicate.run()` Adapters: [modelpop-ai/modelpop-examples](https://github.com/modelpop-ai/modelpop-examples)

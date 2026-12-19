@@ -48,9 +48,48 @@ curl -sS https://modelpop.dev/v1/messages \
 
 Always include `Idempotency-Key` on `POST /v1/videos` so client/network retries within 24 hours replay at `$0` duplicate cost (`Idempotency-Replayed: true`).
 
+### A0. Seedance 2.6 / 2.6-Flash (Omni-Ref + Native 4K) & Kling 4.5 Preview (`1080P` 4–45s)
+
+**Rules (Aligned with Studio, OpenAPI & MCP `v1.1.7`)**:
+- **`seedance-2.6` / `seedance-2.6-flash`**: integer `duration` `4..30` (no `-1`), native stereo audio always on, deterministic per-output-second billing even with `video_urls` (`@Video1`, up to `30` images / `10` videos / `10` audios on `2.6`; `10/5/5` on `2.6-flash`; `4k` on `2.6` only).
+- **`kling-4.5-preview`**: flat `1080P` (`$0.149/s`), integer `duration` `4..45`, native stereo audio, `start_image_url` / `end_image_url` only (no ref video/audio).
+- **Async production render queue**: expect `~5 min` typical (`8–15 min` peak/4K/long clips); poll `GET /v1/videos/$TASK_ID` every `10–15s` with client timeout `>= 20 min` and `Idempotency-Key`.
+
+```bash
+# Seedance 2.6 Omni-Reference (1080p/4K + @Video1 reference video)
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seedance26-omni-001" \
+  -d '{
+    "model": "seedance-2.6",
+    "prompt": "Keep the camera choreography from @Video1 while transferring lighting to misty dawn alpine pines, crisp stereo wind ambience",
+    "duration": 6,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "images": ["https://example.com/subject-ref.png"],
+    "video_urls": ["https://example.com/motion-ref.mp4"]
+  }'
+
+# Kling 4.5 Preview (1080P continuous 4-45s shot with start/end frames)
+curl -sS https://modelpop.dev/v1/videos \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: kling45-shot-001" \
+  -d '{
+    "model": "kling-4.5-preview",
+    "prompt": "Continuous 15-second tracking shot gliding from sunlit courtyard into a quiet lantern-lit teahouse, natural footsteps and wind chimes",
+    "duration": 15,
+    "resolution": "1080P",
+    "aspect_ratio": "16:9",
+    "start_image_url": "https://example.com/courtyard-start.png",
+    "end_image_url": "https://example.com/teahouse-end.png"
+  }'
+```
+
 ### A. Seedance 2.5 (`seedance-2.5-cn` Native 4K / `seedance-2.5-flash` / `seedance-2.5`)
 
-**Rules (Aligned with Studio & MCP `v1.1.4`)**:
+**Rules (Aligned with Studio & MCP `v1.1.7`)**:
 - Single `first_frame` or multi-reference without `last_frame`: pass `input_reference` + `images` (omit `metadata.content`, do not force `"adaptive"`).
 - Two-frame `first_frame` + `last_frame` transition (works across `480p`–`4k`): pass `metadata.content` with `first_frame` and `last_frame` entries.
 
