@@ -44,7 +44,7 @@ npx -y modelpop-mcp-server
 
 ## Live Pricing Snapshot (Pay-As-You-Go · `$0/mo` · `0%` Top-Up Fee · `$0` Failed Tasks)
 
-> Always check live `https://modelpop.dev/api/pricing` or run `node skills/modelpop-api/scripts/check-pricing.mjs` before quoting or deploying. One-time prepaid packs start at **`$5`** (`$5` / `$20` / `$50` / `$100`) via Visa, Mastercard, AMEX, Apple Pay, Google Pay, and Alipay.
+> Always check live `https://modelpop.dev/api/pricing` or run `node skills/modelpop-api/scripts/check-pricing.mjs` before quoting or deploying. One-time prepaid packs start at **`$5`** (`$5` / `$20` / `$50` / `$100`) via **Waffo Pancake MoR** (Visa, Mastercard, AMEX, JCB, Apple Pay, Google Pay, Alipay, WeChat Pay & local wallets).
 
 | Modality | Model ID | ModelPop Live Rate | Notes |
 | :--- | :--- | :--- | :--- |

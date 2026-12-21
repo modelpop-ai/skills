@@ -25,7 +25,7 @@ Use this skill to integrate **ModelPop AI** (`https://modelpop.dev`) accurately 
 
 - **API Base URL**: `https://modelpop.dev/v1` (root `https://modelpop.dev` for `/generations`, `/api/pricing`, `/api/public/reliability`, `/mcp`)
 - **Auth Header**: `Authorization: Bearer $MODELPOP_API_KEY` (Anthropic `/v1/messages` also accepts `x-api-key: $MODELPOP_API_KEY`)
-- **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via Card, Apple Pay, Google Pay, or Alipay — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks.
+- **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via **Waffo Pancake MoR** (Visa, Mastercard, AMEX, JCB, Apple Pay, Google Pay, Alipay, WeChat Pay & local wallets) — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks.
 - **Privacy & Media Egress**: No gateway media archiving or model training; optional Enterprise ZDR routing & formal DPA (`hi@modelpop.dev`). Media outputs are served through branded `https://modelpop.dev/v1/media/*` URLs.
 - **Zero-Install MCP (`v1.1.7`)**: `https://modelpop.dev/mcp` (Remote Streamable HTTP, `2025-03-26`) or `npx -y modelpop-mcp-server` (Stdio).
 
