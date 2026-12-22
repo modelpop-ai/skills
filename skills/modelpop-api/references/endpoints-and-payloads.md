@@ -24,7 +24,7 @@ curl -sS https://modelpop.dev/v1/chat/completions \
   }'
 ```
 
-### Anthropic Native `/v1/messages` (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)
+### Anthropic Native `/v1/messages` (`claude-opus-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)
 
 ```bash
 curl -sS https://modelpop.dev/v1/messages \
@@ -32,15 +32,17 @@ curl -sS https://modelpop.dev/v1/messages \
   -H "anthropic-version: 2023-06-01" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-5-5",
-    "max_tokens": 1024,
+    "model": "claude-opus-5-6",
+    "max_tokens": 4096,
+    "thinking": {"type": "adaptive"},
+    "output_config": {"effort": "medium"},
     "messages": [
       {"role": "user", "content": "Write a TypeScript retry wrapper honoring Idempotency-Key."}
     ]
   }'
 ```
 
-*(Claude models also work on `/v1/chat/completions`.)*
+*(Claude models also work on `/v1/chat/completions`. `claude-opus-5-6` is `$1.25/$6.25` per 1M, `$0.0625` cache read — `-69%` vs official `$4/$20`.)*
 
 ---
 
@@ -50,10 +52,10 @@ Always include `Idempotency-Key` on `POST /v1/videos` so client/network retries 
 
 ### A0. Seedance 2.6 / 2.6-Flash (Omni-Ref + Native 4K) & Kling 4.5 Preview (`1080P` 4–45s)
 
-**Rules (Aligned with Studio, OpenAPI & MCP `v1.1.7`)**:
-- **`seedance-2.6` / `seedance-2.6-flash`**: integer `duration` `4..30` (no `-1`), native stereo audio always on, deterministic per-output-second billing even with `video_urls` (`@Video1`, up to `30` images / `10` videos / `10` audios on `2.6`; `10/5/5` on `2.6-flash`; `4k` on `2.6` only).
-- **`kling-4.5-preview`**: flat `1080P` (`$0.149/s`), integer `duration` `4..45`, native stereo audio, `start_image_url` / `end_image_url` only (no ref video/audio).
-- **Async production render queue**: expect `~5 min` typical (`8–15 min` peak/4K/long clips); poll `GET /v1/videos/$TASK_ID` every `10–15s` with client timeout `>= 20 min` and `Idempotency-Key`.
+**Rules (Aligned with Studio, OpenAPI & MCP `v1.1.8`)**:
+- **`seedance-2.6` / `seedance-2.6-flash` (3-Tier Cross-Site Redundant)**: integer `duration` `4..30` (no `-1`), native stereo audio always on, deterministic per-output-second billing even with `video_urls` (`@Video1`, up to `30` images / `10` videos / `10` audios on `2.6`; `10/5/5` on `2.6-flash`; `4k` on `2.6` only).
+- **`kling-4.5-preview` (2-Tier Cross-Site Redundant)**: flat `1080P` (`$0.149/s`), integer `duration` `4..45`, native stereo audio, `start_image_url` / `end_image_url` only (no ref video/audio).
+- **Async production render queue**: Seedance 2.6 pure T2V lane runs **`~2.5–3 min`** (`~5–15 min` for 4K / Omni-Ref / 45s Kling takes); poll `GET /v1/videos/$TASK_ID` every `10–15s` with client timeout `>= 20 min` and `Idempotency-Key`.
 
 ```bash
 # Seedance 2.6 Omni-Reference (1080p/4K + @Video1 reference video)
@@ -89,7 +91,7 @@ curl -sS https://modelpop.dev/v1/videos \
 
 ### A. Seedance 2.5 (`seedance-2.5-cn` Native 4K / `seedance-2.5-flash` / `seedance-2.5`)
 
-**Rules (Aligned with Studio & MCP `v1.1.7`)**:
+**Rules (Aligned with Studio & MCP `v1.1.8`)**:
 - Single `first_frame` or multi-reference without `last_frame`: pass `input_reference` + `images` (omit `metadata.content`, do not force `"adaptive"`).
 - Two-frame `first_frame` + `last_frame` transition (works across `480p`–`4k`): pass `metadata.content` with `first_frame` and `last_frame` entries.
 

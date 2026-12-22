@@ -2,18 +2,18 @@
 name: modelpop-api
 description: >-
   Integrate and call ModelPop AI (https://modelpop.dev) unified APIs for text LLMs
-  (GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
+  (Claude Opus 5.6 adaptive thinking 1M ctx, GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
   generation (Seedance 2.6 & 2.6-Flash Omni-Ref 4K, Kling 4.5 Preview 45s 1080P, Sand AI Magi-2,
   Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0, Grok Imagine Video 1.5),
   image generation/editing (GPT Image 2.6, Nano Banana 3 14-ref edits, Seedream),
   and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
   debugging ModelPop API calls, checking live ModelPop pricing/reliability, setting up
-  ModelPop MCP (v1.1.7), or avoiding video/image payload and retry-billing bugs.
+  ModelPop MCP (v1.1.8), or avoiding video/image payload and retry-billing bugs.
 license: MIT
 compatibility: Works with curl, Node.js 18+, Python 3.9+, OpenAI SDK, Anthropic SDK, and MCP clients. Optional helper script requires Node.js 20+.
 metadata:
   author: modelpop-ai
-  version: "1.2.0"
+  version: "1.2.1"
   homepage: https://modelpop.dev
 ---
 
@@ -25,9 +25,9 @@ Use this skill to integrate **ModelPop AI** (`https://modelpop.dev`) accurately 
 
 - **API Base URL**: `https://modelpop.dev/v1` (root `https://modelpop.dev` for `/generations`, `/api/pricing`, `/api/public/reliability`, `/mcp`)
 - **Auth Header**: `Authorization: Bearer $MODELPOP_API_KEY` (Anthropic `/v1/messages` also accepts `x-api-key: $MODELPOP_API_KEY`)
-- **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via **Waffo Pancake MoR** (Visa, Mastercard, AMEX, JCB, Apple Pay, Google Pay, Alipay, WeChat Pay & local wallets) — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks.
+- **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via **Waffo Pancake MoR** (Visa, Mastercard, AMEX, JCB, Apple Pay, Google Pay, Alipay, WeChat Pay & local wallets) — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks. Consumed API credits are strictly non-refundable; remaining unused prepaid balance is refundable within 14 calendar days (`/refund-policy`).
 - **Privacy & Media Egress**: No gateway media archiving or model training; optional Enterprise ZDR routing & formal DPA (`hi@modelpop.dev`). Media outputs are served through branded `https://modelpop.dev/v1/media/*` URLs.
-- **Zero-Install MCP (`v1.1.7`)**: `https://modelpop.dev/mcp` (Remote Streamable HTTP, `2025-03-26`) or `npx -y modelpop-mcp-server` (Stdio).
+- **Zero-Install MCP (`v1.1.8` · `mcptry 100/100`, `#1` in Design & Creative)**: `https://modelpop.dev/mcp` (Remote Streamable HTTP, `2025-03-26` w/ tool annotations) or `npx -y modelpop-mcp-server` (Stdio).
 
 ---
 
@@ -68,7 +68,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 
 ### Text LLMs
 - **OpenAI / Gemini / DeepSeek / Grok**: Use standard OpenAI SDK with `baseURL: "https://modelpop.dev/v1"` (`/v1/chat/completions` or `/v1/responses`). `gpt-6.3-astra` is flat-priced across its full 1.05M context (`$1.80 / $9.00 / $0.09` cache per 1M, no 272K surcharge cliff).
-- **Claude (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`.
+- **Claude (`claude-opus-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`. **`claude-opus-5-6`** (`$1.25/$6.25`, `$0.0625` cache read, `-69%` vs official `$4/$20`) brings `1M` context, `128K` output, spatial vision, and always-on adaptive thinking (`thinking: {"type": "adaptive"}`, `output_config: {"effort": "low"|"medium"|"high"|"max"}`, preserves `thinking.signature`). Currently Day-1 single-tier primary — configure optional fallback to multi-tier `claude-opus-5-5` or `claude-sonnet-5-5` on `429/5xx`.
 
 ### Async Video (`POST /v1/videos` → `GET /v1/videos/{id}` → fallback `GET /v1/videos/{id}/content`)
 - **Terminal states**:
@@ -78,12 +78,12 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 - **`seedance-2.6` & `seedance-2.6-flash` (ByteDance Omni-Reference + Native 4K)**:
   - Integer `duration`: `4..30` (`duration=-1` is disabled), native 44.1 kHz stereo audio always included; supports `POST /v1/videos` AND BytePlus-native `/api/v3/contents/generations/tasks`.
   - Resolutions: `seedance-2.6` supports `720p` (`$0.189/s`), `1080p` (`$0.429/s`), and native `4k` (`$0.719/s`; with `video_urls` ref video: deterministic flat `$0.319/$0.699/$1.29/s` per output second, `$0` audio fee; up to `30` images / `10` videos / `10` audios). `seedance-2.6-flash` supports `720p` (`$0.119/s`) and `1080p` (`$0.269/s`; with ref video `$0.199/$0.449/s`; up to `10` images / `5` videos / `5` audios; no 4K).
-  - **Async Production Queue Expectation**: Typical render `~5 min` (`8–15 min` at peak / 4K / long clips) — always poll every `10–15s` with client timeout `>= 20 min` and deterministic `Idempotency-Key`.
-- **`kling-4.5-preview` (Kling AI 1080P Long Takes)**:
-  - Flat **`$0.149/s`** (`1080P` only — no 480p/720p), integer `duration`: `4..45` continuous shots, native 44.1 kHz stereo audio, prompt up to 2,500 chars; supports `start_image_url` / `end_image_url` (no reference video/audio). Same async production queue (`~5–15 min`, poll `10–15s`, timeout `>= 20 min`).
+  - **Multi-Tier Async Queue Expectation**: Graduated to **3-tier cross-site redundancy** with a faster **`~2.5–3 min` pure T2V lane** (`~5–15 min` for 4K/Omni-Ref/peak) — always poll every `10–15s` with client timeout `>= 20 min` and deterministic `Idempotency-Key`.
+- **`kling-4.5-preview` (Kling AI 1080P Long Takes — 2-Tier Cross-Site Redundant)**:
+  - Flat **`$0.149/s`** (`1080P` only — no 480p/720p), integer `duration`: `4..45` continuous shots, native 44.1 kHz stereo audio, prompt up to 2,500 chars; supports `start_image_url` / `end_image_url` (no reference video/audio). Multi-tier async production queue (`~5–15 min`, poll `10–15s`, timeout `>= 20 min`).
 - **`seedance-2.5*` / `seedance-2.0*`**:
   - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on multi-tier `seedance-2.5-cn` for 100% native `3840×2160` — zero upscaling).
-  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.7`)**:
+  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.8`)**:
     - For single `first_frame` or multi-reference images **without** `last_frame`, pass top-level **`input_reference` + `images`** (omit `metadata.content` and do not force `ratio: "adaptive"`).
     - For two-frame **`first_frame` + `last_frame`** transitions (supported across `480p`–`4k`), pass **`metadata.content`** (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"},{"type":"image_url","image_url":{"url":"..."},"role":"last_frame"}]`).
 - **`magi-2` (Sand AI)**:
@@ -124,4 +124,4 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 3. **Seedream returning HTTP 400 or unexpected 2K charge?** Set `n: 1`, use `size` (`1K`/`1.5K`/`2K` or `WxH`), and pass references in `image` (not `images`).
 4. **Completed video poll has no `video_url`?** First inspect `payload.error` (e.g. `moderation_blocked`); if no error, download directly via `GET /v1/videos/{id}/content`.
 5. **Network timeout during POST?** Retry with the exact same `Idempotency-Key` header — `2xx` responses replay for 24h at `$0` extra cost.
-6. **Need copy-ready verified prompts & per-model API recipes?** Fetch any ModelPop Prompt Hub as clean Markdown via `curl -H "Accept: text/markdown" https://modelpop.dev/prompts/model/<family>` (`magi-2`, `happywan`, `nano-banana`, `seedance-2.5`, `minimax-h3`, `gpt-image-2.6`, `wan-3.0`, `grok-1.5`, `seedream-5.5`, `midjourney`, `llm-agents`).
+6. **Need copy-ready verified prompts & per-model API recipes?** Fetch any of the 13 ModelPop Prompt Hubs (109 recipes) as clean Markdown via `curl -H "Accept: text/markdown" https://modelpop.dev/prompts/model/<family>` (`seedance-2.6`, `kling-4.5`, `magi-2`, `happywan`, `nano-banana`, `seedance-2.5`, `minimax-h3`, `gpt-image-2.6`, `wan-3.0`, `grok-1.5`, `seedream-5.5`, `midjourney`, `llm-agents`).
