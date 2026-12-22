@@ -2,7 +2,7 @@
 name: modelpop-api
 description: >-
   Integrate and call ModelPop AI (https://modelpop.dev) unified APIs for text LLMs
-  (Claude Opus 5.6 adaptive thinking 1M ctx, GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
+  (Claude Opus 5.6 & Sonnet 5.6 adaptive thinking 1M ctx / 128K out, GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
   generation (Seedance 2.6 & 2.6-Flash Omni-Ref 4K, Kling 4.5 Preview 45s 1080P, Sand AI Magi-2,
   Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0, Grok Imagine Video 1.5),
   image generation/editing (GPT Image 2.6, Nano Banana 3 14-ref edits, Seedream),
@@ -68,7 +68,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 
 ### Text LLMs
 - **OpenAI / Gemini / DeepSeek / Grok**: Use standard OpenAI SDK with `baseURL: "https://modelpop.dev/v1"` (`/v1/chat/completions` or `/v1/responses`). `gpt-6.3-astra` is flat-priced across its full 1.05M context (`$1.80 / $9.00 / $0.09` cache per 1M, no 272K surcharge cliff).
-- **Claude (`claude-opus-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`. **`claude-opus-5-6`** (`$1.25/$6.25`, `$0.0625` cache read, `-69%` vs official `$4/$20`) brings `1M` context, `128K` output, spatial vision, and always-on adaptive thinking (`thinking: {"type": "adaptive"}`, `output_config: {"effort": "low"|"medium"|"high"|"max"}`, preserves `thinking.signature`). Currently Day-1 single-tier primary — configure optional fallback to multi-tier `claude-opus-5-5` or `claude-sonnet-5-5` on `429/5xx`.
+- **Claude (`claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`. **`claude-opus-5-6`** (`$1.25/$6.25`, `$0.0625` cache read) and **`claude-sonnet-5-6`** (`$0.62/$3.10`, `$0.031` cache read — both **-69% vs official**, `1M` context, `128K` output, `2026-10` cutoff, always-on adaptive thinking default `medium`) preserve `thinking.signature` byte-for-byte; ModelPop's gateway also auto-normalizes legacy `between_tools` / `disabled` / `temperature` payloads on `claude-sonnet-5-6` so `5-5 → 5-6` upgrades incur zero HTTP 400s. Both 5.6 models are Day-1 early access single-tier — configure optional fallback to multi-tier `claude-opus-5-5` or `claude-sonnet-5-5` on `429/5xx`.
 
 ### Async Video (`POST /v1/videos` → `GET /v1/videos/{id}` → fallback `GET /v1/videos/{id}/content`)
 - **Terminal states**:

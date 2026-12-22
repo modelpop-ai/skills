@@ -24,7 +24,7 @@ curl -sS https://modelpop.dev/v1/chat/completions \
   }'
 ```
 
-### Anthropic Native `/v1/messages` (`claude-opus-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)
+### Anthropic Native `/v1/messages` (`claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)
 
 ```bash
 curl -sS https://modelpop.dev/v1/messages \
@@ -32,7 +32,7 @@ curl -sS https://modelpop.dev/v1/messages \
   -H "anthropic-version: 2023-06-01" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-opus-5-6",
+    "model": "claude-sonnet-5-6",
     "max_tokens": 4096,
     "thinking": {"type": "adaptive"},
     "output_config": {"effort": "medium"},
@@ -42,7 +42,7 @@ curl -sS https://modelpop.dev/v1/messages \
   }'
 ```
 
-*(Claude models also work on `/v1/chat/completions`. `claude-opus-5-6` is `$1.25/$6.25` per 1M, `$0.0625` cache read — `-69%` vs official `$4/$20`.)*
+*(Claude models also work on `/v1/chat/completions`. Both `claude-opus-5-6` (`$1.25/$6.25`, `$0.0625` cache) and `claude-sonnet-5-6` (`$0.62/$3.10`, `$0.031` cache) are `-69%` vs official with `1M` ctx / `128K` out; legacy `between_tools`/`disabled` thinking configs on `claude-sonnet-5-6` are auto-normalized by the gateway for zero-400 upgrades from `5-5`.)*
 
 ---
 

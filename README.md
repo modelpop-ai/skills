@@ -49,7 +49,7 @@ npx -y modelpop-mcp-server
 | Modality | Model ID | ModelPop Live Rate | Notes |
 | :--- | :--- | :--- | :--- |
 | **Text LLM** | `gpt-6.3-astra` | `$1.80` in / `$9.00` out / `$0.09` cache per 1M | Flat across 1.05M context (`-77.5%` vs official); `/v1/chat/completions` & `/v1/responses` |
-| **Text LLM** | `claude-opus-5-6` / `claude-opus-5-5` / `claude-sonnet-5-5` | `$1.25/$6.25` (`$0.0625` cache) · `$0.62/$3.10` per 1M | **`-69%` vs official** · `claude-opus-5-6` 1M ctx / 128K out / adaptive thinking · native `/v1/messages` + `/v1/chat/completions` |
+| **Text LLM** | `claude-opus-5-6` / `claude-sonnet-5-6` (`5-5` multi-tier) | Opus `$1.25/$6.25` (`$0.0625` cache) · Sonnet `$0.62/$3.10` (`$0.031` cache) per 1M | **`-69%` vs official** · `1M` ctx / `128K` out / adaptive thinking (auto-normalizes legacy `between_tools` on Sonnet 5.6) · native `/v1/messages` + `/v1/chat/completions` |
 | **Text LLM** | `gemini-4-argon` / `deepseek-v4-pro` | `$0.52/$2.60` · `$0.35/$1.05` per 1M | OpenAI-compatible & native Gemini routes |
 | **Video** | `seedance-2.6` / `seedance-2.6-flash` | `2.6`: `$0.189/$0.429/$0.719/s` (720p/1080p/4K) · `Flash`: `$0.119/$0.269/s` (w/ ref video flat `$0.319/$0.699/$1.29/s` & `$0.199/$0.449/s`) | **3-tier redundancy** (`~2.5–3 min` pure T2V lane; `~5–15 min` 4K/Omni-Ref), `4–30s` int, native stereo audio, full Omni-Ref (`video_urls` `@Video1`, `≤30` imgs on `2.6`); `-25%–33%` vs BytePlus |
 | **Video** | `kling-4.5-preview` | `$0.149/s` flat (`1080P` only) | **2-tier cross-site redundancy**, `4–45s` continuous shots, native stereo audio, `start_image_url`/`end_image_url` (`-24%` promo / `-39%` list) |
