@@ -8,12 +8,12 @@ description: >-
   image generation/editing (GPT Image 2.6, Nano Banana 3 14-ref edits, Seedream),
   and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
   debugging ModelPop API calls, checking live ModelPop pricing/reliability, setting up
-  ModelPop MCP (v1.1.8), or avoiding video/image payload and retry-billing bugs.
+  ModelPop MCP (v1.1.10), or avoiding video/image payload and retry-billing bugs.
 license: MIT
 compatibility: Works with curl, Node.js 18+, Python 3.9+, OpenAI SDK, Anthropic SDK, and MCP clients. Optional helper script requires Node.js 20+.
 metadata:
   author: modelpop-ai
-  version: "1.2.2"
+  version: "1.2.3"
   homepage: https://modelpop.dev
 ---
 
@@ -27,7 +27,7 @@ Use this skill to integrate **ModelPop AI** (`https://modelpop.dev`) accurately 
 - **Auth Header**: `Authorization: Bearer $MODELPOP_API_KEY` (Anthropic `/v1/messages` also accepts `x-api-key: $MODELPOP_API_KEY`)
 - **Billing & Payments**: One-time prepaid USD packs (`$5`, `$20`, `$50`, `$100`; `1 USD = 500,000 credits`) via **Waffo Pancake MoR** (Visa, Mastercard, AMEX, JCB, Apple Pay, Google Pay, Alipay, WeChat Pay & local wallets) — `$0/mo`, `0%` top-up fee, automatic `$0` refund on failed media tasks. Consumed API credits are strictly non-refundable; remaining unused prepaid balance is refundable within 14 calendar days (`/refund-policy`).
 - **Privacy & Media Egress**: No gateway media archiving or model training; optional Enterprise ZDR routing & formal DPA (`hi@modelpop.dev`). Media outputs are served through branded `https://modelpop.dev/v1/media/*` URLs.
-- **Zero-Install MCP (`v1.1.8` · `mcptry 100/100`, `#1` in Design & Creative)**: `https://modelpop.dev/mcp` (Remote Streamable HTTP, `2025-03-26` w/ tool annotations) or `npx -y modelpop-mcp-server` (Stdio).
+- **Zero-Install MCP (`v1.1.10` · `mcptry 100/100`, `#1` in Design & Creative)**: `https://modelpop.dev/mcp` (Remote Streamable HTTP, `2025-03-26` w/ tool annotations) or `npx -y modelpop-mcp-server` (Stdio).
 
 ---
 
@@ -85,7 +85,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
   - Flat **`$0.149/s`** (`1080P` only — no 480p/720p), integer `duration`: `4..45` continuous shots, native 44.1 kHz stereo audio, prompt up to 2,500 chars; supports `start_image_url` / `end_image_url` (no reference video/audio). Multi-tier async production queue (`~5–15 min`, poll `10–15s`, timeout `>= 20 min`).
 - **`seedance-2.5*` / `seedance-2.0*`**:
   - Use lowercase `resolution` (`480p`, `720p`, `1080p`, or `4k` on multi-tier `seedance-2.5-cn` for 100% native `3840×2160` — zero upscaling).
-  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.8`)**:
+  - **I2V & Multi-Reference Contract (Aligned with Studio & MCP `v1.1.10`)**:
     - For single `first_frame` or multi-reference images **without** `last_frame`, pass top-level **`input_reference` + `images`** (omit `metadata.content` and do not force `ratio: "adaptive"`).
     - For two-frame **`first_frame` + `last_frame`** transitions (supported across `480p`–`4k`), pass **`metadata.content`** (`[{"type":"image_url","image_url":{"url":"..."},"role":"first_frame"},{"type":"image_url","image_url":{"url":"..."},"role":"last_frame"}]`).
 - **`magi-2` (Sand AI)**:

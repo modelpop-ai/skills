@@ -86,10 +86,10 @@ Fetch any of the **13 hubs** below directly in your coding agent with `Accept: t
 - **Docs, Studio & Interactive Pricing**: [modelpop.dev/studio](https://modelpop.dev/studio) (Live Web AI Studio) · [modelpop.dev/docs](https://modelpop.dev/docs/) · [modelpop.dev/pricing](https://modelpop.dev/pricing) · [modelpop.dev/calculator](https://modelpop.dev/calculator)
 - **Live Machine-Readable Feeds**: [`/api/pricing`](https://modelpop.dev/api/pricing) · [`/api/public/reliability`](https://modelpop.dev/api/public/reliability) · [`/llms.txt`](https://modelpop.dev/llms.txt) · [`/llms-zh.txt`](https://modelpop.dev/llms-zh.txt)
 - **Official Integrations**:
-  - Remote & Stdio MCP (`v1.1.8` · **mcptry `100/100`, `#1` in Design & Creative**): [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
+  - Remote & Stdio MCP (`v1.1.10` · **mcptry `100/100`, `#1` in Design & Creative**): [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
   - Standalone Zero-Dependency SDKs (9 MIT repos): [`claude-opus-5-6-api`](https://github.com/modelpop-ai/claude-opus-5-6-api) · [`gpt-6-3-astra-api`](https://github.com/modelpop-ai/gpt-6-3-astra-api) · [`seedance-2-6-api`](https://github.com/modelpop-ai/seedance-2-6-api) · [`kling-4-5-api`](https://github.com/modelpop-ai/kling-4-5-api) · [`minimax-h3-api`](https://github.com/modelpop-ai/minimax-h3-api) · [`magi-2-api`](https://github.com/modelpop-ai/magi-2-api) · [`happywan-api`](https://github.com/modelpop-ai/happywan-api) · [`midjourney-rest-api`](https://github.com/modelpop-ai/midjourney-rest-api) · [`nano-banana-3-api`](https://github.com/modelpop-ai/nano-banana-3-api)
-  - ComfyUI Custom Nodes (**Registered in ComfyUI Manager — 1-Click Install**, `v1.0.2`): [modelpop-ai/comfyui-modelpop](https://github.com/modelpop-ai/comfyui-modelpop)
-  - n8n Community Node (`v1.0.4` on npm — Seedance 2.6, Kling 4.5, Magi-2 & 21m async queue): [modelpop-ai/n8n-nodes-modelpop](https://github.com/modelpop-ai/n8n-nodes-modelpop) (`n8n-nodes-modelpop`)
+  - ComfyUI Custom Nodes (**Registered in ComfyUI Manager — 1-Click Install**, `v1.0.3`): [modelpop-ai/comfyui-modelpop](https://github.com/modelpop-ai/comfyui-modelpop)
+  - n8n Community Node (`v1.0.6` on npm — Meta Muse Video 2.0, Seedance 2.6, Kling 4.5, Magi-2 & 21m async queue): [modelpop-ai/n8n-nodes-modelpop](https://github.com/modelpop-ai/n8n-nodes-modelpop) (`n8n-nodes-modelpop`)
   - Code Examples & `fal.subscribe()` / `replicate.run()` Adapters: [modelpop-ai/modelpop-examples](https://github.com/modelpop-ai/modelpop-examples)
   - Daily Open Price Benchmarks: [modelpop-ai/benchmarks](https://github.com/modelpop-ai/benchmarks)
 
