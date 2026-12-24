@@ -12,6 +12,12 @@ Teach **Claude Code**, **Cursor**, **Codex**, **OpenClaw**, **GitHub Copilot**, 
 npx skills add modelpop-ai/skills
 ```
 
+Or install from [**skills-hub.ai** (`Security Grade A · 100/100`, `Quality 100`)](https://skills-hub.ai/skills/modelpop-api) across 8 AI coding platforms:
+
+```bash
+npx @skills-hub-ai/cli install modelpop-api
+```
+
 Or install manually by copying [`skills/modelpop-api`](./skills/modelpop-api) into your agent's skills directory:
 - **Claude Code**: `~/.claude/skills/modelpop-api/` or `.claude/skills/modelpop-api/`
 - **Cursor**: `.cursor/skills/modelpop-api/`
@@ -76,8 +82,8 @@ Fetch any of the **13 hubs** below directly in your coding agent with `Accept: t
 
 ## Ecosystem & Verification Links
 
-- **Docs & Interactive Pricing**: [modelpop.dev/docs](https://modelpop.dev/docs/) · [modelpop.dev/pricing](https://modelpop.dev/pricing) · [modelpop.dev/calculator](https://modelpop.dev/calculator)
-- **Live Machine-Readable Feeds**: [`/api/pricing`](https://modelpop.dev/api/pricing) · [`/api/public/reliability`](https://modelpop.dev/api/public/reliability) · [`/llms.txt`](https://modelpop.dev/llms.txt)
+- **Docs, Studio & Interactive Pricing**: [modelpop.dev/studio](https://modelpop.dev/studio) (Live Web AI Studio) · [modelpop.dev/docs](https://modelpop.dev/docs/) · [modelpop.dev/pricing](https://modelpop.dev/pricing) · [modelpop.dev/calculator](https://modelpop.dev/calculator)
+- **Live Machine-Readable Feeds**: [`/api/pricing`](https://modelpop.dev/api/pricing) · [`/api/public/reliability`](https://modelpop.dev/api/public/reliability) · [`/llms.txt`](https://modelpop.dev/llms.txt) · [`/llms-zh.txt`](https://modelpop.dev/llms-zh.txt)
 - **Official Integrations**:
   - Remote & Stdio MCP (`v1.1.8` · **mcptry `100/100`, `#1` in Design & Creative**): [modelpop-ai/modelpop-mcp-server](https://github.com/modelpop-ai/modelpop-mcp-server) (`npx -y modelpop-mcp-server`)
   - Standalone Zero-Dependency SDKs (9 MIT repos): [`claude-opus-5-6-api`](https://github.com/modelpop-ai/claude-opus-5-6-api) · [`gpt-6-3-astra-api`](https://github.com/modelpop-ai/gpt-6-3-astra-api) · [`seedance-2-6-api`](https://github.com/modelpop-ai/seedance-2-6-api) · [`kling-4-5-api`](https://github.com/modelpop-ai/kling-4-5-api) · [`minimax-h3-api`](https://github.com/modelpop-ai/minimax-h3-api) · [`magi-2-api`](https://github.com/modelpop-ai/magi-2-api) · [`happywan-api`](https://github.com/modelpop-ai/happywan-api) · [`midjourney-rest-api`](https://github.com/modelpop-ai/midjourney-rest-api) · [`nano-banana-3-api`](https://github.com/modelpop-ai/nano-banana-3-api)
