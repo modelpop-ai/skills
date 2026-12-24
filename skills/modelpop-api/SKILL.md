@@ -2,8 +2,8 @@
 name: modelpop-api
 description: >-
   Integrate and call ModelPop AI (https://modelpop.dev) unified APIs for text LLMs
-  (Claude Opus 5.6 & Sonnet 5.6 adaptive thinking 1M ctx / 128K out, GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
-  generation (Seedance 2.6 & 2.6-Flash Omni-Ref 4K, Kling 4.5 Preview 45s 1080P, Sand AI Magi-2,
+  (Claude Fable 5.2, Claude Opus 5.6 & Sonnet 5.6 adaptive thinking 1M ctx / 128K out, GPT-6.3 Astra, Claude Opus/Sonnet 5.5, Gemini 4, DeepSeek V4, Grok 4.7), async video
+  generation (Meta Muse Video 2.0 `$0.032/s`, Seedance 2.6 & 2.6-Flash Omni-Ref 4K, Kling 4.5 Preview 45s 1080P, Sand AI Magi-2,
   Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0, Grok Imagine Video 1.5),
   image generation/editing (GPT Image 2.6, Nano Banana 3 14-ref edits, Seedream),
   and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
@@ -13,7 +13,7 @@ license: MIT
 compatibility: Works with curl, Node.js 18+, Python 3.9+, OpenAI SDK, Anthropic SDK, and MCP clients. Optional helper script requires Node.js 20+.
 metadata:
   author: modelpop-ai
-  version: "1.2.1"
+  version: "1.2.2"
   homepage: https://modelpop.dev
 ---
 
@@ -68,13 +68,15 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
 
 ### Text LLMs
 - **OpenAI / Gemini / DeepSeek / Grok**: Use standard OpenAI SDK with `baseURL: "https://modelpop.dev/v1"` (`/v1/chat/completions` or `/v1/responses`). `gpt-6.3-astra` is flat-priced across its full 1.05M context (`$1.80 / $9.00 / $0.09` cache per 1M, no 272K surcharge cliff).
-- **Claude (`claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`. **`claude-opus-5-6`** (`$1.25/$6.25`, `$0.0625` cache read) and **`claude-sonnet-5-6`** (`$0.62/$3.10`, `$0.031` cache read — both **-69% vs official**, `1M` context, `128K` output, `2026-10` cutoff, always-on adaptive thinking default `medium`) preserve `thinking.signature` byte-for-byte; ModelPop's gateway also auto-normalizes legacy `between_tools` / `disabled` / `temperature` payloads on `claude-sonnet-5-6` so `5-5 → 5-6` upgrades incur zero HTTP 400s. Both 5.6 models are Day-1 early access single-tier — configure optional fallback to multi-tier `claude-opus-5-5` or `claude-sonnet-5-5` on `429/5xx`.
+- **Claude (`claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`)**: Supported on **both** native Anthropic `POST /v1/messages` (Anthropic SDK `baseURL: "https://modelpop.dev"`) and OpenAI `POST /v1/chat/completions`. **`claude-fable-5-2`** (`$2.48/$12.40`, `$0.062` cache read, `$3.10`/`$4.96` cache write 5m/1h, default `effort: "high"`), **`claude-opus-5-6`** (`$1.25/$6.25`, `$0.0625` cache read), and **`claude-sonnet-5-6`** (`$0.62/$3.10`, `$0.031` cache read — all **exact -69% vs official**, `1M` context, `128K` output, always-on adaptive thinking) preserve `thinking.signature` byte-for-byte; ModelPop's gateway auto-normalizes legacy `between_tools` / `disabled` / `temperature` payloads for zero HTTP 400s. All three Day-1 models are single-tier early access — configure optional `--fallback-model` (`claude-opus-5-6` / multi-tier `claude-opus-5-5` / `claude-sonnet-5-5`) on `429/5xx`.
 
 ### Async Video (`POST /v1/videos` → `GET /v1/videos/{id}` → fallback `GET /v1/videos/{id}/content`)
 - **Terminal states**:
   - Success: `completed`, `succeeded`, `success`, `done` — **always check `payload.error` even when `status === "completed"`** (safety moderation blocks can return `completed` + `error.code: "moderation_blocked"` with no video URL).
   - Failure (`$0` auto-refund): `failed`, `fail`, `failure`, `error`, `expired`, `cancelled`, `canceled`.
   - Download: extract `url` / `video_url` / `output_url` from the completed poll payload; if absent, fetch binary MP4 directly from `GET /v1/videos/{id}/content` with `Authorization: Bearer $MODELPOP_API_KEY`.
+- **`muse-video-2` (Meta Muse Video 2.0 — Day-1 Async Queue)**:
+  - Flat **`$0.032/s`** (`720P` `1280×720` 24fps H.264, `$0.16/5s` — **60% below Meta official `$0.08/s`** & **20% below fal.ai `$0.04/s`**), integer `duration`: `4..30`, toggleable native AAC audio (`generate_audio: true/false`), `first_frame` / `last_frame`, and up to **20 reference images / 5 videos / 5 audios at `$0` extra surcharge** via `POST /v1/videos` (or `/generations`, `/v1/responses`). Typical async queue `~2–6 min` (poll `10–15s`, timeout `>= 20 min`, `Idempotency-Key`, `$0` auto-refund).
 - **`seedance-2.6` & `seedance-2.6-flash` (ByteDance Omni-Reference + Native 4K)**:
   - Integer `duration`: `4..30` (`duration=-1` is disabled), native 44.1 kHz stereo audio always included; supports `POST /v1/videos` AND BytePlus-native `/api/v3/contents/generations/tasks`.
   - Resolutions: `seedance-2.6` supports `720p` (`$0.189/s`), `1080p` (`$0.429/s`), and native `4k` (`$0.719/s`; with `video_urls` ref video: deterministic flat `$0.319/$0.699/$1.29/s` per output second, `$0` audio fee; up to `30` images / `10` videos / `10` audios). `seedance-2.6-flash` supports `720p` (`$0.119/s`) and `1080p` (`$0.269/s`; with ref video `$0.199/$0.449/s`; up to `10` images / `5` videos / `5` audios; no 4K).
