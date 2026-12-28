@@ -1,6 +1,6 @@
-# ModelPop AI — Agent Skills
+# ModelPop AI (ModelPopAI) — Agent Skills
 
-Official [Agent Skills](https://agentskills.io) for **ModelPop AI** (`https://modelpop.dev`) — one OpenAI-compatible & native multimodal API gateway for frontier LLMs, video generation, image generation, and Midjourney (no Discord required).
+Official [Agent Skills](https://agentskills.io) for **[ModelPop AI (ModelPopAI)](https://modelpop.dev/)** — one OpenAI-compatible & native multimodal API gateway for frontier LLMs, video generation, image generation, and Midjourney (no Discord required).
 
 Teach **Claude Code**, **Cursor**, **Codex**, **OpenClaw**, **GitHub Copilot**, and **Antigravity** how to discover live pricing, pick cost-optimal multi-region models, build exact per-family video/image payloads, and use `Idempotency-Key` retry protection without duplicate charges.
 
