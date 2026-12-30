@@ -44,7 +44,7 @@ npx -y modelpop-mcp-server
 
 | Skill | Path | What It Teaches Your Coding Agent |
 | :--- | :--- | :--- |
-| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing (`claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `gpt-6.3-astra`), exact verified payloads for `Meta Muse Video 2.0` (`muse-video-2` `$0.032/s`, 20 imgs/5 videos/5 audios `$0` extra), `Seedance 2.6 / 2.6-Flash` (native 4K + full Omni-Ref `video_urls`/`audio_urls`), `Kling 4.5 Preview` (`1080P` 4–45s), `Magi-2` (Sand AI 1080P stereo audio), `Seedance 2.5` (multi-tier native 4K `-cn`), `MiniMax-H3` (4–30s, 9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana 3` (14-ref edits), `Seedream`, & `Midjourney` (`v8.2`/`v7`/async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
+| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing (`claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `gpt-6.3-astra`), exact verified payloads for `Meta Muse Video 2.0` (`muse-video-2` `$0.032/s`, 20 imgs/5 videos/5 audios `$0` extra, 2-tier redundancy), `Seedance 2.6 / 2.6-Flash` (native 4K + full Omni-Ref `video_urls`/`audio_urls`), `Kling 4.5 Preview` (`1080P` 4–45s), `Magi-2` (Sand AI 1080P stereo audio), `Seedance 2.5` (multi-tier native 4K `-cn`), `MiniMax-H3` (4–30s, 9 free ref images), `HappyWan`, `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana 3` (14-ref edits), `Seedream`, & `Midjourney` (`v9` 1 standalone artwork / `v8.2` / `v7` / async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
 
 ---
 
@@ -57,7 +57,7 @@ npx -y modelpop-mcp-server
 | **Text LLM** | `gpt-6.3-astra` | `$1.80` in / `$9.00` out / `$0.09` cache per 1M | Flat across 1.05M context (`-77.5%` vs official); `/v1/chat/completions` & `/v1/responses` |
 | **Text LLM** | `claude-fable-5-2` / `claude-opus-5-6` / `claude-sonnet-5-6` (`5-5` multi-tier) | Fable 5.2 `$2.48/$12.40` (`$0.062` cache) · Opus `$1.25/$6.25` (`$0.0625` cache) · Sonnet `$0.62/$3.10` (`$0.031` cache) per 1M | **`-69%` vs official** · `1M` ctx / `128K` out / adaptive thinking (auto-normalizes legacy `between_tools`/`disabled` zero-400) · native `/v1/messages` + `/v1/chat/completions` |
 | **Text LLM** | `gemini-4-argon` / `deepseek-v4-pro` | `$0.52/$2.60` · `$0.35/$1.05` per 1M | OpenAI-compatible & native Gemini routes |
-| **Video** | `muse-video-2` (Meta Muse Video 2.0) | `$0.032/s` flat (`720P` `1280×720`, `$0.16/5s`) | `4–30s` int, toggleable native audio (`generate_audio`), up to **20 imgs / 5 videos / 5 audios `$0` extra** (`-60%` vs Meta `$0.08/s` / `-20%` vs fal `$0.04/s`; Day-1 async queue `~2–6 min`) |
+| **Video** | `muse-video-2` (Meta Muse Video 2.0) | `$0.032/s` flat (`720P` `1280×720`, `$0.16/5s`) | `4–30s` int, toggleable native audio (`generate_audio`), up to **20 imgs / 5 videos / 5 audios `$0` extra** (`-60%` vs Meta `$0.08/s` / `-20%` vs fal `$0.04/s`; 2-tier redundancy, async queue `~2–6 min`) |
 | **Video** | `seedance-2.6` / `seedance-2.6-flash` | `2.6`: `$0.189/$0.429/$0.719/s` (720p/1080p/4K) · `Flash`: `$0.119/$0.269/s` (w/ ref video flat `$0.319/$0.699/$1.29/s` & `$0.199/$0.449/s`) | **3-tier redundancy** (`~2.5–3 min` pure T2V lane; `~5–15 min` 4K/Omni-Ref), `4–30s` int, native stereo audio, full Omni-Ref (`video_urls` `@Video1`, `≤30` imgs on `2.6`); `-25%–33%` vs BytePlus |
 | **Video** | `kling-4.5-preview` | `$0.149/s` flat (`1080P` only) | **2-tier cross-site redundancy**, `4–45s` continuous shots, native stereo audio, `start_image_url`/`end_image_url` (`-24%` promo / `-39%` list) |
 | **Video** | `magi-2` (Sand AI) | `$0.072/s` (1080P native audio-video) | Integer `4–30s`, watermark-free, up to 10 imgs / 5 videos / 5 audios (`-10%` vs official, `-28%` vs fal.ai) |
@@ -68,7 +68,8 @@ npx -y modelpop-mcp-server
 | **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.011` (1K/2K) · `$0.015` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` (`79%–90%` off official) |
 | **Image** | `nano-banana-2.1` / `nano-banana-pro` / `nano-banana-3` | `$0.018–$0.022` · `$0.024–$0.0295` · `$0.019–$0.024` | Native 1K/2K/4K tiers |
 | **Image** | `Seedream5.5` / `Seedream5.0pro` | `$0.017/$0.029` · `$0.029/$0.058` | Explicit `size` (`1K`/`1.5K`/`2K` or `WxH`; no 4K on 5.5), `n=1` |
-| **Image** | `midjourney-imagine` / `v8.2` / `v7` | `$0.045/grid` (async) · `$0.045/img` 1K (`$0.056/img` 2K `--hd`) | No Discord account required |
+| **Image** | `midjourney-imagine-v9` | **`$0.049/img`** 1K (`--thinking`/`--q 2` `$0`) · **`$0.075/img`** 2K `--hd` | Sync **1 standalone zero-watermark artwork/call** (`-27%` 1K / `-44%` 2K vs official; 1 ref image; `4K`/`n>1` rejected at `$0`, No Discord) |
+| **Image** | `midjourney-imagine` / `v8.2` / `v7` | `$0.045/grid` (async) · `$0.045/img` 1K (`$0.056/img` 2K `--hd`) | Sync 4-image calls (`$0.18`/`$0.224`) or async 4-image grid; No Discord account required |
 
 ---
 
