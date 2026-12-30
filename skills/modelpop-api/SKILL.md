@@ -6,7 +6,7 @@ description: >-
   generation (Meta Muse Video 2.0 `$0.032/s`, Seedance 2.6 & 2.6-Flash Omni-Ref 4K, Kling 4.5 Preview 45s 1080P, Sand AI Magi-2,
   Seedance 2.5 native 4K & Flash, MiniMax-H3/H3-Max, HappyWan, Wan 3.0, Grok Imagine Video 1.5),
   image generation/editing (GPT Image 2.6, Nano Banana 3 14-ref edits, Seedream),
-  and Midjourney (v8.2/v7/async without Discord). Use whenever building, migrating, or
+  and Midjourney (v9/v8.2/v7/async without Discord). Use whenever building, migrating, or
   debugging ModelPop API calls, checking live ModelPop pricing/reliability, setting up
   ModelPop MCP (v1.1.11), or avoiding video/image payload and retry-billing bugs.
 license: MIT
@@ -75,7 +75,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
   - Success: `completed`, `succeeded`, `success`, `done` — **always check `payload.error` even when `status === "completed"`** (safety moderation blocks can return `completed` + `error.code: "moderation_blocked"` with no video URL).
   - Failure (`$0` auto-refund): `failed`, `fail`, `failure`, `error`, `expired`, `cancelled`, `canceled`.
   - Download: extract `url` / `video_url` / `output_url` from the completed poll payload; if absent, fetch binary MP4 directly from `GET /v1/videos/{id}/content` with `Authorization: Bearer $MODELPOP_API_KEY`.
-- **`muse-video-2` (Meta Muse Video 2.0 — Day-1 Async Queue)**:
+- **`muse-video-2` (Meta Muse Video 2.0 — 2-Tier Cross-Site Redundant)**:
   - Flat **`$0.032/s`** (`720P` `1280×720` 24fps H.264, `$0.16/5s` — **60% below Meta official `$0.08/s`** & **20% below fal.ai `$0.04/s`**), integer `duration`: `4..30`, toggleable native AAC audio (`generate_audio: true/false`), `first_frame` / `last_frame`, and up to **20 reference images / 5 videos / 5 audios at `$0` extra surcharge** via `POST /v1/videos` (or `/generations`, `/v1/responses`). Typical async queue `~2–6 min` (poll `10–15s`, timeout `>= 20 min`, `Idempotency-Key`, `$0` auto-refund).
 - **`seedance-2.6` & `seedance-2.6-flash` (ByteDance Omni-Reference + Native 4K)**:
   - Integer `duration`: `4..30` (`duration=-1` is disabled), native 44.1 kHz stereo audio always included; supports `POST /v1/videos` AND BytePlus-native `/api/v3/contents/generations/tasks`.
