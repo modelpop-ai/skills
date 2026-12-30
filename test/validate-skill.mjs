@@ -87,6 +87,7 @@ const DOCUMENTED_MODELS = [
   'Seedream5.5',
   'Seedream5.0pro',
   'midjourney-imagine',
+  'midjourney-imagine-v9',
   'midjourney-imagine-v8.2',
   'midjourney-imagine-v7',
 ]

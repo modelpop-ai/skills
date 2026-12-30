@@ -352,6 +352,16 @@ curl -sS https://modelpop.dev/v1/images/generations \
 ### C. Midjourney (No Discord Required)
 
 ```bash
+# Sync V9 — 1 standalone zero-watermark artwork/call ($0.049 1K incl. --thinking/$0 extra; $0.075 2K --hd; single ref image ok; 4K & n>1 rejected at $0)
+curl -sS https://modelpop.dev/v1/images/generations \
+  -H "Authorization: Bearer $MODELPOP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: mj-v9-001" \
+  -d '{
+    "model": "midjourney-imagine-v9",
+    "prompt": "Brutalist coastal library at blue hour --ar 16:9 --hd --thinking"
+  }'
+
 # Async 4-image grid ($0.045/grid, text-to-image only)
 curl -sS https://modelpop.dev/generations \
   -H "Authorization: Bearer $MODELPOP_API_KEY" \
