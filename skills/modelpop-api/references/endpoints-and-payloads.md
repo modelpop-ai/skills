@@ -52,8 +52,8 @@ Always include `Idempotency-Key` on `POST /v1/videos` so client/network retries 
 
 ### A0. Meta Muse Video 2.0 (`muse-video-2`), Seedance 2.6 / 2.6-Flash (Omni-Ref + Native 4K) & Kling 4.5 Preview (`1080P` 4–45s)
 
-**Rules (Aligned with Studio, OpenAPI & MCP `v1.1.11`)**:
-- **`muse-video-2` (Meta Muse Video 2.0 · `$0.032/s` `-60%` vs Meta official)**: native `720P` (`1280×720` 24fps H.264), integer `duration` `4..30`, toggleable native audio (`generate_audio: true/false`), `first_frame` / `last_frame`, and up to **20 images / 5 videos / 5 audios at `$0` extra surcharge**; 2-tier cross-site redundancy, async queue `~2–6 min` (poll `10–15s`, timeout `>= 20 min`).
+**Rules (Aligned with Studio, OpenAPI & MCP `v1.1.12`)**:
+- **`muse-video-2` (Meta Muse Video 2.0 · `$0.032/s` `-60%` vs Meta official)**: native `720P` (`1280×720` 24fps H.264), integer `duration` `4..30`, supported `aspect_ratio` `16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9` (`9:21` unsupported), toggleable native audio (`generate_audio: true/false`; locked `true` when both `first_frame` and `last_frame` are set), `first_frame` / `last_frame`, and up to **20 images / 5 videos / 5 audios at `$0` extra surcharge**; 2-tier cross-site redundancy, async queue `~2–6 min` (poll `10–15s`, timeout `>= 20 min`).
 - **`seedance-2.6` / `seedance-2.6-flash` (3-Tier Cross-Site Redundant)**: integer `duration` `4..30` (no `-1`), native stereo audio always on, deterministic per-output-second billing even with `video_urls` (`@Video1`, up to `30` images / `10` videos / `10` audios on `2.6`; `10/5/5` on `2.6-flash`; `4k` on `2.6` only).
 - **`kling-4.5-preview` (2-Tier Cross-Site Redundant)**: flat `1080P` (`$0.149/s`), integer `duration` `4..45`, native stereo audio, `start_image_url` / `end_image_url` only (no ref video/audio).
 - **Async production render queue**: Seedance 2.6 pure T2V lane runs **`~2.5–3 min`** (`~5–15 min` for 4K / Omni-Ref / 45s Kling takes); poll `GET /v1/videos/$TASK_ID` every `10–15s` with client timeout `>= 20 min` and `Idempotency-Key`.
@@ -106,9 +106,9 @@ curl -sS https://modelpop.dev/v1/videos \
 
 ### A. Seedance 2.5 (`seedance-2.5-cn` Native 4K / `seedance-2.5-flash` / `seedance-2.5`)
 
-**Rules (Aligned with Studio & MCP `v1.1.11`)**:
-- Single `first_frame` or multi-reference without `last_frame`: pass `input_reference` + `images` (omit `metadata.content`, do not force `"adaptive"`).
-- Two-frame `first_frame` + `last_frame` transition (works across `480p`–`4k`): pass `metadata.content` with `first_frame` and `last_frame` entries.
+**Rules (Aligned with Studio & MCP `v1.1.12`)**:
+- Single `first_frame`: pass `input_reference` + `images` (omit `metadata.content`, do not force `"adaptive"`). Multi-reference without `last_frame`: pass `images` ONLY (omit `input_reference` and `metadata.content`).
+- Two-frame `first_frame` + `last_frame` transition (works across `480p`–`4k`): pass `metadata.content` ONLY with `first_frame` and `last_frame` entries (omit `input_reference` and `images`). Integer duration `4..30` (`4..15` on `seedance-2.0*`) or `-1` auto.
 
 ```bash
 # Single first-frame I2V (preferred for single frame or multi-ref without last_frame)
@@ -156,9 +156,10 @@ curl -sS https://modelpop.dev/v1/videos \
 ### B. MiniMax-H3 / MiniMax-H3-Max (Up to 9 Free Reference Images on `MiniMax-H3`)
 
 **Rules**:
+- `MiniMax-H3` supports `768P`/`1080P`/`2K` and `4–15s` (no `4K`, no reference video); `MiniMax-H3-Max` supports `768P`/`1080P`/`2K`/`4K`, `4–30s`, and reference video billed per input second at output resolution rate (`+$0.076–$0.144/s`).
 - Pass aspect ratio in `metadata.ratio` (top-level `ratio` alone is ignored).
 - Single first-frame: pass `input_reference`.
-- Multi-image (`first_frame` + `last_frame` + `reference_image`): pass `metadata.content` ONLY (**never** include `input_reference` alongside `metadata.content`, max 9 total images).
+- Multi-image (`first_frame` + `last_frame` + `reference_image`) or ref videos: pass `metadata.content` ONLY (**never** include `input_reference` alongside `metadata.content`, max 9 total images).
 
 ```bash
 curl -sS https://modelpop.dev/v1/videos \
@@ -208,9 +209,9 @@ curl -sS https://modelpop.dev/v1/videos \
   }'
 ```
 
-### D. HappyWan (`happywan` — Alibaba Wan 4, 2–45s or `-1` Smart Auto)
+### D. HappyWan (`happywan` — Alibaba Wan 4, 4–45s Integer)
 
-**Rule**: `first_frame`, `last_frame`, and `reference_images` MUST be public `https://` URLs (inline `data:image/...` base64 URIs are not accepted).
+**Rules**: Integer `duration` `4..45` (no `-1` auto). `first_frame`, `last_frame`, and `reference_images` MUST be public `https://` URLs (inline `data:image/...` base64 URIs are not accepted). Never mix `first_frame`/`last_frame` with different `reference_images` URLs, reference videos, or reference audios. Reference/edit input video seconds bill at the same per-second rate as output.
 
 ```bash
 curl -sS https://modelpop.dev/v1/videos \
@@ -220,8 +221,8 @@ curl -sS https://modelpop.dev/v1/videos \
   -d '{
     "model": "happywan",
     "prompt": "Continuous tracking shot through an alpine pine forest at sunrise",
-    "duration": -1,
-    "seconds": "-1",
+    "duration": 5,
+    "seconds": "5",
     "resolution": "720P",
     "ratio": "16:9",
     "audio": true,
