@@ -115,7 +115,7 @@ Read [`references/endpoints-and-payloads.md`](./references/endpoints-and-payload
   - Always set `n: 1` and pass `size` (`1K`, `1.5K`, `2K`, or exact 64-aligned `WxH` up to `2K`; `Seedream5.5` supports 1K/1.5K/2K only — no 4K; `resolution`/`aspect_ratio` are not read by Seedream).
   - For image editing, pass reference image(s) via **`image`** (single URL string or array of URLs — never `images`).
 - **Midjourney (No Discord Required)**:
-  - **Sync V9 (`midjourney-imagine-v9`)**: `POST /v1/images/generations` — returns **1 standalone zero-watermark artwork per call** (`$0.049/img` 1K incl. `--thinking` & `--q 2` at `$0` extra; `$0.075/img` native 2K `--hd` or `resolution: "2K"`; single optional `"image"` reference URL supported; `4K` and `n > 1` rejected pre-flight at `$0`; `~75–92s` typical latency).
+  - **Sync V9 (`midjourney-imagine-v9`)**: `POST /v1/images/generations` — returns **4 pre-split zero-watermark PNGs per call** (`$0.049/img × 4 = $0.196/call` 1K incl. `--thinking` & `--q 2` at `$0` extra; `$0.075/img × 4 = $0.300/call` native 2K `--hd` or `resolution: "2K"`; omit `n` or pass `n=1`/`n=4`; up to 4 reference images supported; `4K` & invalid `n` rejected pre-flight at `$0`; `~90–140s` typical latency).
   - **Async grid (`midjourney-imagine`)**: `POST /generations` → poll `GET /generations/{id}` (`$0.045/grid`, text-to-image only — no reference images).
   - **Sync V8.2 (`midjourney-imagine-v8.2`)**: `POST /v1/images/generations` (returns 4 images = `$0.18/call` 1K, `$0.224/call` 2K `--hd`, supports `--sref` & reference images).
   - **Sync V7 (`midjourney-imagine-v7`)**: `POST /v1/images/generations` (1K `$0.045/img`; omit unsupported `--hd`, `--cref`, `--stop` flags).

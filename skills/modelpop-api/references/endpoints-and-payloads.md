@@ -353,7 +353,7 @@ curl -sS https://modelpop.dev/v1/images/generations \
 ### C. Midjourney (No Discord Required)
 
 ```bash
-# Sync V9 — 1 standalone zero-watermark artwork/call ($0.049 1K incl. --thinking/$0 extra; $0.075 2K --hd; single ref image ok; 4K & n>1 rejected at $0)
+# Sync V9 — 4 pre-split zero-watermark PNGs/call ($0.049×4 = $0.196 1K incl. --thinking/$0 extra; $0.075×4 = $0.300 2K --hd; omit n or n=1/n=4; up to 4 ref imgs; 4K rejected at $0)
 curl -sS https://modelpop.dev/v1/images/generations \
   -H "Authorization: Bearer $MODELPOP_API_KEY" \
   -H "Content-Type: application/json" \

@@ -44,7 +44,7 @@ npx -y modelpop-mcp-server
 
 | Skill | Path | What It Teaches Your Coding Agent |
 | :--- | :--- | :--- |
-| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing (`claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `gpt-6.3-astra`), exact verified payloads for `Meta Muse Video 2.0` (`muse-video-2` `$0.032/s`, 20 imgs/5 videos/5 audios `$0` extra, 2-tier redundancy), `Seedance 2.6 / 2.6-Flash` (native 4K + full Omni-Ref `video_urls`/`audio_urls`), `Kling 4.5 Preview` (`1080P` 4–45s), `Magi-2` (Sand AI 1080P stereo audio), `Seedance 2.5` (multi-tier native 4K `-cn`), `MiniMax-H3` (`4–15s`, 9 free ref images) / `H3-Max` (`4–30s`, 4K + ref video per-second), `HappyWan` (`4–45s`), `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana 3` (14-ref edits), `Seedream`, & `Midjourney` (`v9` 1 standalone artwork / `v8.2` / `v7` / async), `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
+| **`modelpop-api`** | [`skills/modelpop-api/SKILL.md`](./skills/modelpop-api/SKILL.md) | Live `/api/pricing` discovery (`scripts/check-pricing.mjs`), OpenAI/Anthropic/Gemini LLM routing (`claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `gpt-6.3-astra`), exact verified payloads for `Meta Muse Video 2.0` (`muse-video-2` `$0.032/s`, 20 imgs/5 videos/5 audios `$0` extra, 2-tier redundancy), `Seedance 2.6 / 2.6-Flash` (native 4K + full Omni-Ref `video_urls`/`audio_urls`), `Kling 4.5 Preview` (`1080P` 4–45s), `Magi-2` (Sand AI 1080P stereo audio), `Seedance 2.5` (multi-tier native 4K `-cn`), `MiniMax-H3` (`4–15s`, 9 free ref images) / `H3-Max` (`4–30s`, 4K + ref video per-second), `HappyWan` (`4–45s`), `Wan 3.0`, `Grok Imagine Video 1.5`, `GPT Image 2.6`, `Nano Banana 3` (14-ref edits), `Seedream`, & `midjourney-imagine-v9` (4 pre-split PNGs/call, `$0.196` 1K / `$0.300` 2K `--hd`) / `v8.2` / `v7` / async, `Idempotency-Key` 24h `$0`-duplicate-charge replay, and `/v1/videos/{id}/content` download fallback. |
 
 ---
 
@@ -68,7 +68,7 @@ npx -y modelpop-mcp-server
 | **Image** | `gpt-image-2.6-flare` / `sunburst` | `$0.011` (1K/2K) · `$0.015` (4K) / `$0.012–$0.016` | `/v1/images/generations` & `/v1/images/edits` (`79%–90%` off official) |
 | **Image** | `nano-banana-2.1` / `nano-banana-pro` / `nano-banana-3` | `$0.018–$0.022` · `$0.024–$0.0295` · `$0.019–$0.024` | Native 1K/2K/4K tiers |
 | **Image** | `Seedream5.5` / `Seedream5.0pro` | `$0.017/$0.029` · `$0.029/$0.058` | Explicit `size` (`1K`/`1.5K`/`2K` or `WxH`; no 4K on 5.5), `n=1` |
-| **Image** | `midjourney-imagine-v9` | **`$0.049/call`** 1K (`--thinking`/`--q 2` `$0`) · **`$0.075/call`** 2K `--hd` | Sync **1 standalone zero-watermark artwork/call** (`~42%` / `~12%` lower per call vs `$0.085` 3rd-party REST grid proxies; 1 ref image; `4K`/`n>1` rejected at `$0`, No Discord) |
+| **Image** | `midjourney-imagine-v9` | **`$0.049/img × 4 = $0.196/call`** 1K (`--thinking`/`--q 2` `$0`) · **`$0.075/img × 4 = $0.300/call`** 2K `--hd` | Sync **4 pre-split zero-watermark PNGs/call** (omit `n` or `n=1`/`n=4`; up to 4 ref imgs; `4K` rejected at `$0`; No Discord) |
 | **Image** | `midjourney-imagine` / `v8.2` / `v7` | `$0.045/grid` (async) · `$0.045/img` 1K (`$0.056/img` 2K `--hd`) | Sync 4-image calls (`$0.18`/`$0.224`) or async 4-image grid; No Discord account required |
 
 ---
